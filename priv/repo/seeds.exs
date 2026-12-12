@@ -10,18 +10,27 @@
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
 
-# An account to log in with during development. Never created in production.
+# One account of each type to log in with during development. Never created in
+# production. They all have the same password.
 if Application.get_env(:kairos, :dev_routes) do
-  Kairos.Repo.insert!(
-    %Kairos.Accounts.Account{
-      username: "demo",
-      first_name: "Demo",
-      last_name: "Account",
-      email: "demo@example.com",
-      password_hash: Argon2.hash_pwd_salt("kairos-demo-password"),
-      status: :active,
-      type: :sudo
-    },
-    on_conflict: :nothing
-  )
+  password_hash = Argon2.hash_pwd_salt("kairos-demo-password")
+
+  for {username, first_name, type} <- [
+        {"demo", "Demo", :sudo},
+        {"admin", "Admin", :admin},
+        {"user", "User", :user}
+      ] do
+    Kairos.Repo.insert!(
+      %Kairos.Accounts.Account{
+        username: username,
+        first_name: first_name,
+        last_name: "Account",
+        email: "#{username}@example.com",
+        password_hash: password_hash,
+        status: :active,
+        type: type
+      },
+      on_conflict: :nothing
+    )
+  end
 end

@@ -19,6 +19,16 @@
             "Accounts are created by invitation. Ask your administrator for a registration link."
           )}
         </p>
+      <% else %>
+        <.button
+          id="hero-workspaces"
+          href={~p"/workspaces"}
+          variant="primary"
+          class="mt-6.5 h-12 px-6"
+        >
+          {gettext("Workspaces")}
+          <Lucideicons.arrow_right class="size-4" aria-hidden="true" />
+        </.button>
       <% end %>
     </div>
 

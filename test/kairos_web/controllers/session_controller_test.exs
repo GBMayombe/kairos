@@ -25,6 +25,16 @@ defmodule KairosWeb.SessionControllerTest do
       assert get_session(conn, :locale) == "fr"
     end
 
+    test "returns to the page the visitor wanted", %{conn: conn} do
+      conn = get(conn, ~p"/workspaces/new")
+      assert redirected_to(conn) == ~p"/login"
+
+      conn = submit(conn, "nobody", "wrong")
+      conn = submit(conn, account_fixture().username, valid_password())
+      assert redirected_to(conn) == ~p"/workspaces/new"
+      refute get_session(conn, :return_to)
+    end
+
     test "returns to the login page with the username after an error", %{conn: conn} do
       conn = submit(conn, "nobody", "wrong")
 
@@ -58,6 +68,15 @@ defmodule KairosWeb.SessionControllerTest do
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :account_token)
       refute Accounts.get_account_by_session_token(token)
+    end
+
+    test "disconnects the open pages of the account", %{conn: conn} do
+      conn = submit(conn, account_fixture().username, valid_password())
+      topic = get_session(conn, :live_socket_id)
+      KairosWeb.Endpoint.subscribe(topic)
+
+      delete(conn, ~p"/logout")
+      assert_receive %Phoenix.Socket.Broadcast{topic: ^topic, event: "disconnect"}
     end
 
     test "does nothing when logged out", %{conn: conn} do

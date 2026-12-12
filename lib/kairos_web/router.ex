@@ -1,7 +1,8 @@
 defmodule KairosWeb.Router do
   use KairosWeb, :router
 
-  import KairosWeb.AccountAuth, only: [fetch_current_scope: 2, redirect_if_authenticated: 2]
+  import KairosWeb.AccountAuth,
+    only: [fetch_current_scope: 2, redirect_if_authenticated: 2, require_authenticated: 2]
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -34,6 +35,16 @@ defmodule KairosWeb.Router do
     end
 
     post "/login", SessionController, :create
+  end
+
+  scope "/", KairosWeb do
+    pipe_through [:browser, :require_authenticated]
+
+    live_session :logged_in,
+      on_mount: [KairosWeb.Locale, {KairosWeb.AccountAuth, :require_authenticated}] do
+      live "/workspaces", WorkspaceLive.Index, :index
+      live "/workspaces/new", WorkspaceLive.Index, :new
+    end
   end
 
   # Other scopes may use custom stacks.

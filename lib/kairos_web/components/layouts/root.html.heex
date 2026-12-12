@@ -26,6 +26,14 @@
           localStorage.setItem("phx:theme", next);
           applyTheme();
         });
+
+        // The sidebar of logged-in pages also keeps its state between visits
+        const root = document.documentElement;
+        root.dataset.sidebar = localStorage.getItem("phx:sidebar") || "expanded";
+        window.addEventListener("phx:toggle-sidebar", () => {
+          root.dataset.sidebar = root.dataset.sidebar === "collapsed" ? "expanded" : "collapsed";
+          localStorage.setItem("phx:sidebar", root.dataset.sidebar);
+        });
       })();
     </script>
   </head>

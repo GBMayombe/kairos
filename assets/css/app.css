@@ -99,6 +99,13 @@
 /* Use the data attribute for dark mode  */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Sidebar reduced to its icons. Only applies where the sidebar is beside the page. */
+@custom-variant collapsed {
+  @media (width >= 48rem) {
+    &:where([data-sidebar=collapsed] *) { @slot; }
+  }
+}
+
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
@@ -139,6 +146,12 @@
   --amber-ink: #865f24;
   --danger: #b3372f;
   --bar-done: #387c68;
+  --workspace-slate: #5c6967;
+  --workspace-red: #b3372f;
+  --workspace-amber: #865f24;
+  --workspace-green: #33715e;
+  --workspace-blue: #306886;
+  --workspace-violet: #69568e;
 }
 
 [data-theme="dark"] {
@@ -159,6 +172,12 @@
   --amber-ink: #f1cc88;
   --danger: #f2a39b;
   --bar-done: #50a286;
+  --workspace-slate: #92a39c;
+  --workspace-red: #f59f96;
+  --workspace-amber: #f2cc88;
+  --workspace-green: #8cc8ac;
+  --workspace-blue: #85bad5;
+  --workspace-violet: #c3b4dd;
 }
 
 @theme inline {
@@ -182,6 +201,12 @@
   --color-amber-ink: var(--amber-ink);
   --color-danger: var(--danger);
   --color-bar-done: var(--bar-done);
+  --color-workspace-slate: var(--workspace-slate);
+  --color-workspace-red: var(--workspace-red);
+  --color-workspace-amber: var(--workspace-amber);
+  --color-workspace-green: var(--workspace-green);
+  --color-workspace-blue: var(--workspace-blue);
+  --color-workspace-violet: var(--workspace-violet);
   --color-bar-progress: #8ba9b0;
   --color-bar-todo: #e8b665;
 }

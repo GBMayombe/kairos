@@ -2,40 +2,36 @@
 
 <!-- Feature name and short description -->
 
-**Home and login**: a public home page, and logging in and out with a username and password.
-
-Mockups: [home](features/home/), [login](features/login/).
-
 ## Status
 
 <!-- Not Started | In progress | Completed -->
-
-In progress
 
 ## Goals
 
 <!-- Goals and requirements -->
 
-- [x] Home page at `/` matching the mockups, on desktop and phone
-- [x] Light and dark themes, following the system until the visitor chooses one
-- [x] English and French, chosen from the header and remembered in the session
-- [x] `accounts` and `account_tokens` tables, with the constraints from the project overview
-- [x] Login page at `/login` (`SessionLive.New`), submitted to `SessionController.create`
-- [x] Wrong username or password, and suspended accounts, return to the login page with an error
-- [x] Session token kept in the cookie, with only its hash in the database
-- [x] Logout through `DELETE /logout`
-- [x] Tests for the above, and `mix precommit` passes
-
 ## Notes
 
 <!-- Any extra notes -->
 
-- Registration is not part of this feature. `priv/repo/seeds.exs` creates a development account so that login can be tried.
-- "Forgot your password?" is in the login mockup but is left out until `/forgot-password` exists.
-- The overview gives `/` to "My tasks" for logged-in accounts. Until that page exists, login returns to the home page, which then shows the account name and a logout button.
-- Sessions last 14 days. The overview does not give a duration.
-- `lucide_icons` stays on 2.3, because 2.4 needs LiveView 1.2.
-
 ## History
 
 <!-- Keep this updated. Earliest to latest -->
+
+### Home and login (2026-12-12)
+
+Public home page at `/`, and logging in and out with a username and password. Light and dark themes, English and French, and the `accounts` and `account_tokens` tables. Sessions last 14 days, with only the token's hash in the database.
+
+- Left for later: registration, "Forgot your password?", and "My tasks" at `/`. Until that page exists, login returns to the home page.
+- `priv/repo/seeds.exs` creates a development account.
+- `lucide_icons` stays on 2.3, because 2.4 needs LiveView 1.2.
+
+### Create workspace (2026-12-12)
+
+Workspace list at `/workspaces` and a create form at `/workspaces/new`, inside a new layout for logged-in accounts: sidebar on desktop, navigation at the top on phones. Adds the `workspaces` table and the `Kairos.Workspaces` context. Sudo accounts see every workspace, admins see the ones they own, and both can create them. "Manage accounts" only appears for sudo accounts.
+
+- Logged-out visitors go to the login page, then back to the page they wanted. Logging out closes the account's other open pages.
+- `priv/repo/seeds.exs` creates one development account of each type.
+- Left for later: viewing, updating, transferring and deleting a workspace, and a description field in the form.
+- Waiting for projects: cards show 0 projects, and members of a project cannot see its workspace yet.
+- Waiting for their pages: Dashboard, Projects, My tasks and Manage accounts have no link in the navigation. The project switcher and notification bell are left out of the header.

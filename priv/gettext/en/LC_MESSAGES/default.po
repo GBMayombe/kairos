@@ -26,8 +26,8 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:104
-#: lib/kairos_web/components/layouts.ex:116
+#: lib/kairos_web/components/layouts.ex:315
+#: lib/kairos_web/components/layouts.ex:327
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
@@ -37,12 +37,12 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:35
+#: lib/kairos_web/controllers/page_html/home.html.heex:45
 #, elixir-autogen, elixir-format
 msgid "Every task has a project, an assignee, a priority and a deadline."
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:37
+#: lib/kairos_web/controllers/page_html/home.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "How it is progressing"
 msgstr ""
@@ -63,12 +63,12 @@ msgstr ""
 msgid "Know what your team is working on"
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:154
+#: lib/kairos_web/components/layouts.ex:367
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:68
+#: lib/kairos_web/components/layouts.ex:70
 #: lib/kairos_web/controllers/page_html/home.html.heex:14
 #: lib/kairos_web/live/session_live/new.ex:14
 #: lib/kairos_web/live/session_live/new.ex:26
@@ -77,7 +77,7 @@ msgstr ""
 msgid "Log in"
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:57
+#: lib/kairos_web/components/layouts.ex:59
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
@@ -107,17 +107,17 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:111
+#: lib/kairos_web/components/layouts.ex:322
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:39
+#: lib/kairos_web/controllers/page_html/home.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Statuses, comments and dashboards show what is moving and what is stuck."
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:134
+#: lib/kairos_web/components/layouts.ex:345
 #, elixir-autogen, elixir-format
 msgid "Switch between light and dark"
 msgstr ""
@@ -137,12 +137,12 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:43
+#: lib/kairos_web/controllers/page_html/home.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "Watch a task to be notified when it changes. Nobody else is disturbed."
 msgstr ""
 
-#: lib/kairos_web/components/layouts.ex:99
+#: lib/kairos_web/components/layouts.ex:310
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -152,12 +152,12 @@ msgstr ""
 msgid "Website refresh"
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:31
+#: lib/kairos_web/controllers/page_html/home.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "What is being worked on"
 msgstr ""
 
-#: lib/kairos_web/controllers/page_html/home.html.heex:41
+#: lib/kairos_web/controllers/page_html/home.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Who needs to know"
 msgstr ""
@@ -175,4 +175,142 @@ msgstr ""
 #: lib/kairos_web/components/core_components.ex:74
 #, elixir-autogen, elixir-format
 msgid "close"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:193
+#, elixir-autogen, elixir-format
+msgid "%{count} project"
+msgid_plural "%{count} projects"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:216
+#, elixir-autogen, elixir-format
+msgid "Amber"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:218
+#, elixir-autogen, elixir-format
+msgid "Blue"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:171
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:140
+#, elixir-autogen, elixir-format
+msgid "Color"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:168
+#, elixir-autogen, elixir-format
+msgid "Create"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:136
+#, elixir-autogen, elixir-format
+msgid "Dashboard"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:167
+#: lib/kairos_web/components/layouts.ex:171
+#: lib/kairos_web/components/layouts.ex:275
+#, elixir-autogen, elixir-format
+msgid "Disconnect"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:217
+#, elixir-autogen, elixir-format
+msgid "Green"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:214
+#, elixir-autogen, elixir-format
+msgid "Grey"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:132
+#, elixir-autogen, elixir-format
+msgid "Main menu"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:156
+#, elixir-autogen, elixir-format
+msgid "Manage accounts"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:150
+#, elixir-autogen, elixir-format
+msgid "My tasks"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:130
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:88
+#, elixir-autogen, elixir-format
+msgid "New workspace"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:103
+#, elixir-autogen, elixir-format
+msgid "No workspaces yet."
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:203
+#, elixir-autogen, elixir-format
+msgid "Owned by %{name}"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:200
+#, elixir-autogen, elixir-format
+msgid "Owned by you"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:147
+#, elixir-autogen, elixir-format
+msgid "Projects"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:215
+#, elixir-autogen, elixir-format
+msgid "Red"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:119
+#, elixir-autogen, elixir-format
+msgid "Reduce or expand the menu"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:219
+#, elixir-autogen, elixir-format
+msgid "Violet"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:128
+#, elixir-autogen, elixir-format
+msgid "Workspace"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:53
+#, elixir-autogen, elixir-format
+msgid "Workspace created."
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:141
+#: lib/kairos_web/controllers/page_html/home.html.heex:29
+#: lib/kairos_web/live/workspace_live/index.ex:18
+#: lib/kairos_web/live/workspace_live/index.ex:74
+#: lib/kairos_web/live/workspace_live/index.ex:78
+#, elixir-autogen, elixir-format
+msgid "Workspaces"
+msgstr ""
+
+#: lib/kairos_web/live/workspace_live/index.ex:66
+#, elixir-autogen, elixir-format
+msgid "You are not allowed to create workspaces."
 msgstr ""
