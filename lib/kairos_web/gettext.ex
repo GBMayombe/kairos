@@ -22,4 +22,8 @@ defmodule KairosWeb.Gettext do
   See the [Gettext Docs](https://hexdocs.pm/gettext) for detailed usage.
   """
   use Gettext.Backend, otp_app: :kairos
+
+  # Gettext writes the plural rules of each language into this module, as a type
+  # that is private to the Expo library. Dialyzer reports that as a mistake.
+  @dialyzer :no_opaque
 end
