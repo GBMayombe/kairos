@@ -35,4 +35,13 @@ defmodule KairosWeb.ConnCase do
     Kairos.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
+
+  @doc """
+  Logs an account in, as if it had submitted the login form.
+  """
+  def log_in(conn, account) do
+    Phoenix.ConnTest.init_test_session(conn,
+      account_token: Kairos.Accounts.create_session_token(account)
+    )
+  end
 end

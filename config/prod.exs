@@ -7,6 +7,9 @@ import Config
 # before starting your production server.
 config :kairos, KairosWeb.Endpoint, cache_static_manifest: "priv/static/cache_manifest.json"
 
+# Only send the session cookie over HTTPS
+config :kairos, secure_cookies: true
+
 # Configures Swoosh API Client
 config :swoosh, api_client: Swoosh.ApiClient.Req
 

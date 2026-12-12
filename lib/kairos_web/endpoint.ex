@@ -8,7 +8,8 @@ defmodule KairosWeb.Endpoint do
     store: :cookie,
     key: "_kairos_key",
     signing_salt: "9ZkKejPg",
-    same_site: "Lax"
+    same_site: "Lax",
+    secure: Application.compile_env(:kairos, :secure_cookies, false)
   ]
 
   socket "/live", Phoenix.LiveView.Socket,

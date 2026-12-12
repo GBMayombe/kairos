@@ -81,3 +81,8 @@ if (process.env.NODE_ENV === "development") {
   })
 }
 
+
+// Selects that act as soon as a choice is made, such as the language menu
+document.addEventListener("change", ({target}) => {
+  if (target.matches("select[data-submit-on-change]")) target.form.requestSubmit()
+})

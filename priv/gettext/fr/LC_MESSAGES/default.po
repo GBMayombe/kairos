@@ -1,0 +1,178 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/kairos_web/controllers/page_html.ex:20
+#, elixir-autogen, elixir-format
+msgid "%{done} of %{total} tasks done"
+msgstr "%{done} tâches terminées sur %{total}"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "Accounts are created by invitation. Ask your administrator for a registration link."
+msgstr "Les comptes sont créés sur invitation. Demandez un lien d’inscription à votre administrateur."
+
+#: lib/kairos_web/components/core_components.ex:373
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr "Actions"
+
+#: lib/kairos_web/components/layouts.ex:104
+#: lib/kairos_web/components/layouts.ex:116
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr "Tentative de reconnexion"
+
+#: lib/kairos_web/controllers/page_html.ex:43
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr "Terminé"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Every task has a project, an assignee, a priority and a deadline."
+msgstr "Chaque tâche a un projet, un responsable, une priorité et une échéance."
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "How it is progressing"
+msgstr "Où en est le travail"
+
+#: lib/kairos_web/controllers/page_html.ex:31
+#, elixir-autogen, elixir-format
+msgid "In progress"
+msgstr "En cours"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Kairos keeps workspaces, projects and tasks in one place, so everyone sees what to do next and how the work is going."
+msgstr "Kairos réunit espaces de travail, projets et tâches au même endroit. Chacun voit quoi faire ensuite et où en est le travail."
+
+#: lib/kairos_web/controllers/page_controller.ex:5
+#: lib/kairos_web/controllers/page_html/home.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Know what your team is working on"
+msgstr "Sachez sur quoi travaille votre équipe"
+
+#: lib/kairos_web/components/layouts.ex:154
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr "Langue"
+
+#: lib/kairos_web/components/layouts.ex:68
+#: lib/kairos_web/controllers/page_html/home.html.heex:14
+#: lib/kairos_web/live/session_live/new.ex:14
+#: lib/kairos_web/live/session_live/new.ex:26
+#: lib/kairos_web/live/session_live/new.ex:56
+#, elixir-autogen, elixir-format
+msgid "Log in"
+msgstr "Se connecter"
+
+#: lib/kairos_web/components/layouts.ex:57
+#, elixir-autogen, elixir-format
+msgid "Log out"
+msgstr "Se déconnecter"
+
+#: lib/kairos_web/live/session_live/new.ex:61
+#, elixir-autogen, elixir-format
+msgid "No account yet? Ask your administrator for a registration link."
+msgstr "Pas encore de compte ? Demandez un lien d’inscription à votre administrateur."
+
+#: lib/kairos_web/live/session_live/new.ex:50
+#, elixir-autogen, elixir-format
+msgid "Password"
+msgstr "Mot de passe"
+
+#: lib/kairos_web/controllers/page_html.ex:42
+#, elixir-autogen, elixir-format
+msgid "Prepare project kickoff"
+msgstr "Préparer le lancement du projet"
+
+#: lib/kairos_web/controllers/page_html.ex:36
+#, elixir-autogen, elixir-format
+msgid "Review brand guidelines"
+msgstr "Relire la charte graphique"
+
+#: lib/kairos_web/components/core_components.ex:288
+#, elixir-autogen, elixir-format
+msgid "Show password"
+msgstr "Afficher le mot de passe"
+
+#: lib/kairos_web/components/layouts.ex:111
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr "Une erreur est survenue !"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:39
+#, elixir-autogen, elixir-format
+msgid "Statuses, comments and dashboards show what is moving and what is stuck."
+msgstr "Statuts, commentaires et tableaux de bord montrent ce qui avance et ce qui bloque."
+
+#: lib/kairos_web/components/layouts.ex:134
+#, elixir-autogen, elixir-format
+msgid "Switch between light and dark"
+msgstr "Basculer entre clair et sombre"
+
+#: lib/kairos_web/controllers/page_html.ex:37
+#, elixir-autogen, elixir-format
+msgid "To do"
+msgstr "À faire"
+
+#: lib/kairos_web/controllers/page_html.ex:30
+#, elixir-autogen, elixir-format
+msgid "Update homepage design"
+msgstr "Mettre à jour la page d’accueil"
+
+#: lib/kairos_web/live/session_live/new.ex:40
+#, elixir-autogen, elixir-format
+msgid "Username"
+msgstr "Nom d’utilisateur"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Watch a task to be notified when it changes. Nobody else is disturbed."
+msgstr "Suivez une tâche pour être averti de ses changements. Personne d’autre n’est dérangé."
+
+#: lib/kairos_web/components/layouts.ex:99
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr "Connexion Internet introuvable"
+
+#: lib/kairos_web/controllers/page_html.ex:18
+#, elixir-autogen, elixir-format
+msgid "Website refresh"
+msgstr "Refonte du site web"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:31
+#, elixir-autogen, elixir-format
+msgid "What is being worked on"
+msgstr "Ce qui est en cours"
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Who needs to know"
+msgstr "Qui doit être informé"
+
+#: lib/kairos_web/controllers/session_controller.ex:23
+#, elixir-autogen, elixir-format
+msgid "Wrong username or password."
+msgstr "Nom d’utilisateur ou mot de passe incorrect."
+
+#: lib/kairos_web/controllers/session_controller.ex:26
+#, elixir-autogen, elixir-format
+msgid "Your account is suspended. Contact your administrator."
+msgstr "Votre compte est suspendu. Contactez votre administrateur."
+
+#: lib/kairos_web/components/core_components.ex:74
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr "fermer"

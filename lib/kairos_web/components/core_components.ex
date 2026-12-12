@@ -56,13 +56,13 @@ defmodule KairosWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed top-4 right-4 left-4 z-50 sm:left-auto"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex items-start gap-3 rounded-lg border bg-surface p-4 text-sm shadow-lg sm:w-96",
+        @kind == :info && "border-brand text-green-ink",
+        @kind == :error && "border-danger text-danger"
       ]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
@@ -89,17 +89,23 @@ defmodule KairosWeb.CoreComponents do
       <.button navigate={~p"/"}>Home</.button>
   """
   attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
-  attr :class, :string
-  attr :variant, :string, values: ~w(primary)
+  attr :class, :string, default: nil, doc: "classes added to those of the variant"
+  attr :variant, :string, default: nil, values: ["primary", nil]
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" => "bg-brand text-on-brand hover:bg-brand-hover",
+      nil => "border border-line bg-surface hover:bg-line"
+    }
 
     assigns =
-      assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
-      end)
+      assign(assigns, :class, [
+        "inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4.5",
+        "text-[0.9375rem] font-semibold transition-colors",
+        Map.fetch!(variants, assigns.variant),
+        assigns.class
+      ])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""
@@ -162,6 +168,8 @@ defmodule KairosWeb.CoreComponents do
   attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
   attr :class, :string, default: nil, doc: "the input class to use over defaults"
   attr :error_class, :string, default: nil, doc: "the input error class to use over defaults"
+
+  attr :revealable, :boolean, default: false, doc: "adds a button that shows a typed password"
 
   attr :rest, :global,
     include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
@@ -249,30 +257,53 @@ defmodule KairosWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div>
+      <label :if={@label} for={@id} class="mb-1.5 block text-sm font-semibold">{@label}</label>
+      <div class="relative">
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class ||
+              "h-11 w-full rounded-lg border border-field-line bg-canvas px-3 outline-brand focus:outline-2",
+            @revealable && "pr-11",
+            @errors != [] && (@error_class || "border-danger")
           ]}
           {@rest}
         />
-      </label>
+        <.reveal_button :if={@revealable} input_id={@id} />
+      </div>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
+    """
+  end
+
+  defp reveal_button(assigns) do
+    ~H"""
+    <button
+      id={"#{@input_id}-reveal"}
+      type="button"
+      aria-label={gettext("Show password")}
+      aria-pressed="false"
+      aria-controls={@input_id}
+      phx-click={
+        JS.toggle_attribute({"type", "text", "password"}, to: "##{@input_id}")
+        |> JS.toggle_attribute({"aria-pressed", "true", "false"})
+      }
+      class="group absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center rounded-lg text-muted hover:text-ink"
+    >
+      <Lucideicons.eye class="size-4 group-aria-pressed:hidden" aria-hidden="true" />
+      <Lucideicons.eye_off class="hidden size-4 group-aria-pressed:block" aria-hidden="true" />
+    </button>
     """
   end
 
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+    <p class="mt-1.5 flex gap-2 items-center text-sm text-danger">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>

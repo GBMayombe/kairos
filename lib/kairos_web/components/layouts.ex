@@ -31,42 +31,47 @@ defmodule KairosWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :login_link, :boolean, default: true, doc: "whether logged-out visitors see a login link"
+
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
+    <header class="mx-auto flex max-w-[68rem] items-center justify-between gap-2 px-3 py-4">
+      <.link href={~p"/"} class="flex items-center gap-2.5 rounded-lg">
+        <span class="grid size-[2.1875rem] place-items-center rounded-lg bg-brand text-on-brand">
+          <Lucideicons.check_check class="size-5" stroke-width="1.75" aria-hidden="true" />
+        </span>
+        <span class="font-display text-lg font-bold tracking-tight">Kairos</span>
+      </.link>
+
+      <div class="flex items-center gap-1 sm:gap-2">
+        <.locale_select />
+        <.theme_toggle />
+        <%= if @current_scope do %>
+          <span id="current-username" class="hidden max-w-40 truncate text-sm font-medium sm:block">
+            {@current_scope.account.username}
+          </span>
+          <.button id="logout" href={~p"/logout"} method="delete" class="max-sm:px-2.5">
+            <Lucideicons.log_out class="size-[1.125rem] sm:hidden" aria-hidden="true" />
+            <span class="max-sm:sr-only">{gettext("Log out")}</span>
+          </.button>
+        <% else %>
+          <%!-- On phones the login button of the page itself is close enough --%>
+          <.button
+            :if={@login_link}
+            id="header-login"
+            href={~p"/login"}
+            variant="primary"
+            class="max-sm:hidden"
+          >
+            {gettext("Log in")}
+          </.button>
+        <% end %>
       </div>
     </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
-    </main>
+    <main>{render_slot(@inner_block)}</main>
 
     <.flash_group flash={@flash} />
     """
@@ -116,39 +121,47 @@ defmodule KairosWeb.Layouts do
   end
 
   @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
+  Switches between the light and dark themes defined in app.css.
 
   See <head> in root.html.heex which applies the theme before page load.
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
+    <button
+      id="theme-toggle"
+      type="button"
+      phx-click={JS.dispatch("phx:toggle-theme")}
+      aria-label={gettext("Switch between light and dark")}
+      class="grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink"
+    >
+      <Lucideicons.moon class="size-[1.125rem] dark:hidden" aria-hidden="true" />
+      <Lucideicons.sun class="hidden size-[1.125rem] dark:block" aria-hidden="true" />
+    </button>
+    """
+  end
 
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
+  # Submitted by assets/js/app.js as soon as a language is chosen.
+  defp locale_select(assigns) do
+    ~H"""
+    <.form for={%{}} id="locale-form" action={~p"/locale"} method="put" class="relative">
+      <Lucideicons.globe
+        class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted"
+        aria-hidden="true"
+      />
+      <select
+        id="locale-select"
+        name="locale"
+        aria-label={gettext("Language")}
+        autocomplete="off"
+        data-submit-on-change
+        class="h-10 cursor-pointer rounded-lg border border-line bg-surface pr-1 pl-7.5 text-sm font-medium"
       >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-    </div>
+        {Phoenix.HTML.Form.options_for_select(
+          KairosWeb.Locale.options(),
+          KairosWeb.Locale.current()
+        )}
+      </select>
+    </.form>
     """
   end
 end

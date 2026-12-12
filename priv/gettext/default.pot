@@ -1,0 +1,178 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:20
+#, elixir-autogen, elixir-format
+msgid "%{done} of %{total} tasks done"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:18
+#, elixir-autogen, elixir-format
+msgid "Accounts are created by invitation. Ask your administrator for a registration link."
+msgstr ""
+
+#: lib/kairos_web/components/core_components.ex:373
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:104
+#: lib/kairos_web/components/layouts.ex:116
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:43
+#, elixir-autogen, elixir-format
+msgid "Done"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Every task has a project, an assignee, a priority and a deadline."
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "How it is progressing"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:31
+#, elixir-autogen, elixir-format
+msgid "In progress"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Kairos keeps workspaces, projects and tasks in one place, so everyone sees what to do next and how the work is going."
+msgstr ""
+
+#: lib/kairos_web/controllers/page_controller.ex:5
+#: lib/kairos_web/controllers/page_html/home.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Know what your team is working on"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:154
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:68
+#: lib/kairos_web/controllers/page_html/home.html.heex:14
+#: lib/kairos_web/live/session_live/new.ex:14
+#: lib/kairos_web/live/session_live/new.ex:26
+#: lib/kairos_web/live/session_live/new.ex:56
+#, elixir-autogen, elixir-format
+msgid "Log in"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:57
+#, elixir-autogen, elixir-format
+msgid "Log out"
+msgstr ""
+
+#: lib/kairos_web/live/session_live/new.ex:61
+#, elixir-autogen, elixir-format
+msgid "No account yet? Ask your administrator for a registration link."
+msgstr ""
+
+#: lib/kairos_web/live/session_live/new.ex:50
+#, elixir-autogen, elixir-format
+msgid "Password"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:42
+#, elixir-autogen, elixir-format
+msgid "Prepare project kickoff"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:36
+#, elixir-autogen, elixir-format
+msgid "Review brand guidelines"
+msgstr ""
+
+#: lib/kairos_web/components/core_components.ex:288
+#, elixir-autogen, elixir-format
+msgid "Show password"
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:111
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:39
+#, elixir-autogen, elixir-format
+msgid "Statuses, comments and dashboards show what is moving and what is stuck."
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:134
+#, elixir-autogen, elixir-format
+msgid "Switch between light and dark"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:37
+#, elixir-autogen, elixir-format
+msgid "To do"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:30
+#, elixir-autogen, elixir-format
+msgid "Update homepage design"
+msgstr ""
+
+#: lib/kairos_web/live/session_live/new.ex:40
+#, elixir-autogen, elixir-format
+msgid "Username"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:43
+#, elixir-autogen, elixir-format
+msgid "Watch a task to be notified when it changes. Nobody else is disturbed."
+msgstr ""
+
+#: lib/kairos_web/components/layouts.ex:99
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html.ex:18
+#, elixir-autogen, elixir-format
+msgid "Website refresh"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:31
+#, elixir-autogen, elixir-format
+msgid "What is being worked on"
+msgstr ""
+
+#: lib/kairos_web/controllers/page_html/home.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Who needs to know"
+msgstr ""
+
+#: lib/kairos_web/controllers/session_controller.ex:23
+#, elixir-autogen, elixir-format
+msgid "Wrong username or password."
+msgstr ""
+
+#: lib/kairos_web/controllers/session_controller.ex:26
+#, elixir-autogen, elixir-format
+msgid "Your account is suspended. Contact your administrator."
+msgstr ""
+
+#: lib/kairos_web/components/core_components.ex:74
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr ""

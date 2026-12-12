@@ -1,6 +1,8 @@
 defmodule KairosWeb.Router do
   use KairosWeb, :router
 
+  import KairosWeb.AccountAuth, only: [fetch_current_scope: 2, redirect_if_authenticated: 2]
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,6 +10,8 @@ defmodule KairosWeb.Router do
     plug :put_root_layout, html: {KairosWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug KairosWeb.Locale
+    plug :fetch_current_scope
   end
 
   pipeline :api do
@@ -18,6 +22,18 @@ defmodule KairosWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    put "/locale", LocaleController, :update
+    delete "/logout", SessionController, :delete
+  end
+
+  scope "/", KairosWeb do
+    pipe_through [:browser, :redirect_if_authenticated]
+
+    live_session :logged_out, on_mount: KairosWeb.Locale do
+      live "/login", SessionLive.New
+    end
+
+    post "/login", SessionController, :create
   end
 
   # Other scopes may use custom stacks.

@@ -103,3 +103,85 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+/* Self-hosted variable fonts (SIL Open Font License) */
+@font-face {
+  font-family: "Manrope";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+/* Kairos colours. Each one has a light and a dark value, so templates do not
+   need `dark:` variants for them. */
+:root {
+  --canvas: #f5f7f6;
+  --surface: #ffffff;
+  --line: #e0e7e4;
+  --field-line: #7e8c87;
+  --ink: #243033;
+  --muted: #5c6967;
+  --brand: #33715e;
+  --brand-hover: #2a5e4e;
+  --on-brand: #ffffff;
+  --green-soft: #e7f2ec;
+  --green-ink: #32715e;
+  --blue-soft: #e8eff1;
+  --blue-ink: #49666d;
+  --amber-soft: #faf2e3;
+  --amber-ink: #865f24;
+  --danger: #b3372f;
+  --bar-done: #387c68;
+}
+
+[data-theme="dark"] {
+  --canvas: #1d2824;
+  --surface: #27342f;
+  --line: #384a43;
+  --field-line: #7a8f86;
+  --ink: #e5eeea;
+  --muted: #a5b7af;
+  --brand: #8cc8ac;
+  --brand-hover: #a3d6bf;
+  --on-brand: #1d2824;
+  --green-soft: #344b40;
+  --green-ink: #8cc8ab;
+  --blue-soft: #33464a;
+  --blue-ink: #a7cad0;
+  --amber-soft: #4b4230;
+  --amber-ink: #f1cc88;
+  --danger: #f2a39b;
+  --bar-done: #50a286;
+}
+
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-green-soft: var(--green-soft);
+  --color-green-ink: var(--green-ink);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-ink: var(--blue-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-danger: var(--danger);
+  --color-bar-done: var(--bar-done);
+  --color-bar-progress: #8ba9b0;
+  --color-bar-todo: #e8b665;
+}
