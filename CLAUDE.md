@@ -10,7 +10,7 @@ The application provides the backend foundation for managing employees, workspac
 
 Before making changes, read the following files to understand the project architecture, conventions, requirements, and current development priorities:
 
-- `@AGENT.md`
+- `@AGENTS.md`
 - `@context/roadmap.md`
 - `@context/project-overview.md`
 - `@context/ai-intraction.md`
