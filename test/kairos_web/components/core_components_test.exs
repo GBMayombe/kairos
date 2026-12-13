@@ -72,4 +72,35 @@ defmodule KairosWeb.CoreComponentsTest do
       assert Enum.empty?(render_select(%{})["button[aria-invalid]"])
     end
   end
+
+  describe "flash" do
+    test "messages close by themselves" do
+      assigns = %{}
+
+      html =
+        ~H"""
+        <CoreComponents.flash kind={:info} flash={%{"info" => "Workspace created."}} />
+        """
+        |> rendered_to_string()
+        |> LazyHTML.from_fragment()
+
+      assert [hook] = LazyHTML.attribute(html["#flash-info"], "phx-hook")
+      assert hook =~ "AutoCloseFlash"
+    end
+
+    test "can stay until closed" do
+      assigns = %{}
+
+      html =
+        ~H"""
+        <CoreComponents.flash id="client-error" kind={:error} auto_close={false}>
+          Attempting to reconnect
+        </CoreComponents.flash>
+        """
+        |> rendered_to_string()
+        |> LazyHTML.from_fragment()
+
+      assert Enum.empty?(html["#client-error[phx-hook]"])
+    end
+  end
 end

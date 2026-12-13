@@ -43,6 +43,11 @@ defmodule KairosWeb.CoreComponents do
   attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
   attr :title, :string, default: nil
   attr :kind, :atom, values: [:info, :error], doc: "used for styling and flash lookup"
+
+  attr :auto_close, :boolean,
+    default: true,
+    doc: "closes the flash after 10 seconds, as if it had been clicked"
+
   attr :rest, :global, doc: "the arbitrary HTML attributes to add to the flash container"
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
@@ -55,6 +60,7 @@ defmodule KairosWeb.CoreComponents do
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
+      phx-hook={@auto_close && ".AutoCloseFlash"}
       role="alert"
       class="fixed top-4 right-4 left-4 z-50 sm:left-auto"
       {@rest}
@@ -76,6 +82,19 @@ defmodule KairosWeb.CoreComponents do
         </button>
       </div>
     </div>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".AutoCloseFlash">
+      // Runs the flash's own phx-click, so the server forgets it as on a manual close.
+      // A new message in the same flash starts the 10 seconds again.
+      export default {
+        mounted() { this.schedule() },
+        updated() { this.schedule() },
+        destroyed() { clearTimeout(this.timer) },
+        schedule() {
+          clearTimeout(this.timer)
+          this.timer = setTimeout(() => this.js().exec(this.el.getAttribute("phx-click")), 10000)
+        },
+      }
+    </script>
     """
   end
 

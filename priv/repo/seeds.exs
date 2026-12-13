@@ -33,4 +33,16 @@ if Application.get_env(:kairos, :dev_routes) do
       on_conflict: :nothing
     )
   end
+
+  # A few workspaces for the sudo and admin accounts. Running the seeds again
+  # skips the ones that already exist.
+  for {username, workspaces} <- [
+        {"demo", [{"Company operations", :slate}, {"Product launch", :violet}]},
+        {"admin", [{"Marketing", :amber}, {"Sites and stock", :green}, {"Recruitment", :blue}]}
+      ],
+      owner = Kairos.Repo.get_by!(Kairos.Accounts.Account, username: username),
+      {name, color} <- workspaces,
+      !Kairos.Repo.get_by(Kairos.Workspaces.Workspace, owner_id: owner.id, name: name) do
+    {:ok, _workspace} = Kairos.Workspaces.create_workspace(owner, %{name: name, color: color})
+  end
 end

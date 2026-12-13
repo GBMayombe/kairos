@@ -179,6 +179,15 @@ defmodule KairosWeb.Layouts do
           <.locale_select compact />
           <.theme_toggle />
           <span class="mx-1 h-6 w-px bg-line md:mx-3" aria-hidden="true"></span>
+          <%!-- Does nothing until accounts receive notifications --%>
+          <button
+            id="notifications-button"
+            type="button"
+            aria-label={gettext("Notifications")}
+            class="grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink"
+          >
+            <Lucideicons.bell class="size-[1.125rem]" aria-hidden="true" />
+          </button>
           <.account_menu account={@current_scope.account} />
         </header>
 
@@ -309,6 +318,7 @@ defmodule KairosWeb.Layouts do
       <.flash
         id="client-error"
         kind={:error}
+        auto_close={false}
         title={gettext("We can't find the internet")}
         phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
@@ -321,6 +331,7 @@ defmodule KairosWeb.Layouts do
       <.flash
         id="server-error"
         kind={:error}
+        auto_close={false}
         title={gettext("Something went wrong!")}
         phx-disconnected={show(".phx-server-error #server-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}

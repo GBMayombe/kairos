@@ -45,3 +45,12 @@ Logging in now opens `/workspaces`, or the page the visitor wanted. Logged-in ac
 - `<.select>` cannot pick several values.
 - No page has a date field yet, so there is no date picker.
 - The screenshots in `context/features/` were removed.
+
+### Self-closing flash messages, notification bell and demo workspaces (2026-12-13)
+
+Flash messages close by themselves after 10 seconds, and can still be closed earlier by hand. The header of logged-in pages shows a notification bell (Lucide `bell`, slate) beside the account avatar. `priv/repo/seeds.exs` creates workspaces owned by `demo` and `admin`.
+
+- `<.flash>` closes itself through the colocated `.AutoCloseFlash` hook, which runs the flash's own `phx-click`, so the server forgets it too. A new message starts the 10 seconds again. Pass `auto_close={false}` to keep a flash open: "We can't find the internet" and "Something went wrong!" stay until the connection is back.
+- Hooks only run in LiveViews, so a flash on a regular page would not close by itself. Every flash is shown on a LiveView today.
+- The bell does nothing yet: no count, no list. When notifications are sent to accounts will be decided later.
+- The seeded workspaces are only created in development, and running the seeds twice does not duplicate them.
