@@ -54,3 +54,18 @@ Flash messages close by themselves after 10 seconds, and can still be closed ear
 - Hooks only run in LiveViews, so a flash on a regular page would not close by itself. Every flash is shown on a LiveView today.
 - The bell does nothing yet: no count, no list. When notifications are sent to accounts will be decided later.
 - The seeded workspaces are only created in development, and running the seeds twice does not duplicate them.
+
+### Workspace projects and notifications (2026-12-13)
+
+Clicking a workspace opens its projects at `/workspaces/:uuid`, following `context/features/projects.png`: a breadcrumb, status filters, and one row per project with its manager, status, deadline or "Continuous", and task progress. Sudo accounts and the workspace owner create projects in a form at `/workspaces/:uuid/projects/new`. When someone else creates a project in a workspace, its owner is notified: the bell shows a dot and opens a list, which marks them as read. Adds the `projects`, `project_members` and `notifications` tables, and the `Kairos.Projects` and `Kairos.Notifications` contexts.
+
+- Sudo accounts see every project. Others see the projects they are members of, and the workspaces of those projects. Hidden and missing workspaces show the same "Not found" page.
+- The creator becomes the project manager and a member. Projects need a starting date, today by default, and a non-continuous project a deadline on or after it.
+- New `<.date_picker>` component, also used by `<.input type="date">`, following the shadcn basic date picker. `assets/js/date_picker.js` draws the calendar, with weeks starting on Monday, and handles the keyboard. Month names come from `KairosWeb.Dates`, which also writes dates as "29 Jan 2027".
+- New `<.project_status>` badge, with the icons and colours of the Interface table.
+- `KairosWeb.NotificationBell` keeps the bell up to date on every logged-in LiveView, through the `account:<uuid>` PubSub topic. `Layouts.app_shell` needs `notifications={@notifications}`.
+- `context/project-overview.md` adds the `project_created` notification, whose recipient references the account, as the workspace owner may not be a project member.
+- Workspace cards count the projects the account can see.
+- The flash hook moved from a `<script>` in HEEx to `assets/js/flash.js`, as `AGENTS.md` requires.
+- `priv/repo/seeds.exs` creates projects in the seeded workspaces, one of which notifies `admin`.
+- Left for later: the Edit button and project page (`/projects/:uuid`), members and invitations, tasks, the project switcher, and the `/notifications` page.

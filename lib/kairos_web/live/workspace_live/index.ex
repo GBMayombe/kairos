@@ -1,6 +1,7 @@
 defmodule KairosWeb.WorkspaceLive.Index do
   @moduledoc """
-  Workspaces the account can see, and the form to create one above them.
+  Workspaces the account can see, and the form to create one above them. Each
+  workspace opens its projects.
   """
   use KairosWeb, :live_view
 
@@ -70,7 +71,12 @@ defmodule KairosWeb.WorkspaceLive.Index do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app_shell flash={@flash} current_scope={@current_scope} active={:workspaces}>
+    <Layouts.app_shell
+      flash={@flash}
+      current_scope={@current_scope}
+      notifications={@notifications}
+      active={:workspaces}
+    >
       <p class="text-sm font-semibold text-green-ink">{gettext("Workspaces")}</p>
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -182,18 +188,23 @@ defmodule KairosWeb.WorkspaceLive.Index do
 
   defp workspace_card(assigns) do
     ~H"""
-    <article id={@id} class="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5">
+    <.link
+      id={@id}
+      navigate={~p"/workspaces/#{@workspace.uuid}"}
+      class="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-field-line"
+    >
       <span class={["size-6.5 rounded-lg", color_class(@workspace.color)]} aria-hidden="true" />
       <h2 class="mt-3.5 text-[1.0625rem] leading-6 font-semibold break-words">{@workspace.name}</h2>
       <p :if={@workspace.description} class="mt-0.5 text-sm break-words text-muted">
         {@workspace.description}
       </p>
       <div class="mt-auto flex justify-between gap-4 pt-4 text-[0.8125rem] text-muted">
-        <%!-- Always 0 until projects exist --%>
-        <span class="shrink-0">{ngettext("%{count} project", "%{count} projects", 0)}</span>
+        <span class="shrink-0">
+          {ngettext("%{count} project", "%{count} projects", @workspace.project_count)}
+        </span>
         <span class="min-w-0 truncate">{owner_label(@workspace.owner, @account)}</span>
       </div>
-    </article>
+    </.link>
     """
   end
 

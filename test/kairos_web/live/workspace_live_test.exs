@@ -53,6 +53,13 @@ defmodule KairosWeb.WorkspaceLiveTest do
     test "has a notification bell in the header", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/workspaces")
       assert has_element?(view, "header #notifications-button[aria-label=Notifications]")
+      refute has_element?(view, "#notifications-unread")
+
+      view |> element("#notifications-button") |> render_click()
+      assert has_element?(view, "#notifications-empty")
+
+      view |> element("#notifications-button") |> render_click()
+      refute has_element?(view, "#notifications-panel")
     end
   end
 

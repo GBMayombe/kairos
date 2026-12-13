@@ -82,6 +82,7 @@ Push notifications appear instantly on open pages and stay in an inbox until rea
 | Event                             | Push notification                  | Email                |
 | --------------------------------- | ---------------------------------- | -------------------- |
 | Account created                   | None, the person cannot log in yet | ✅ Registration link |
+| Project created in a workspace    | Workspace owner _(added)_          | ❌                   |
 | Password reset requested          | None, the person is logged out     | ✅ Reset link        |
 | Invited to a project              | Invited person                     | ✅ Invited person    |
 | Task assigned                     | New assignee and other watchers    | ✅ New assignee      |
@@ -332,7 +333,8 @@ All tables also have `inserted_at`, and those whose rows can change have `update
 Some columns need explaining:
 
 - `notifications.account_id` is the recipient and `actor_id` is the account that made the change. `actor_id` is empty when a deadline is reached, since nobody caused it.
-- `notifications.task_id` is empty for a project invitation.
+- `notifications.task_id` is empty for a project invitation or creation.
+- The owner of a workspace may not belong to a project created in it, so a `project_created` notification references the recipient's account, not a project member.
 - `tasks.deadline_notified_for` is the deadline that people were last notified about. The daily check only picks tasks where it differs from `deadline`, so nobody is notified twice.
 
 ### Conventions
@@ -343,17 +345,17 @@ Some columns need explaining:
 
 ### Allowed values
 
-| Column                   | Stored values                                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `accounts.status`        | `pending`, `active`, `suspended`                                                                                       |
-| `accounts.type`          | `sudo`, `admin`, `user`                                                                                                |
-| `account_tokens.context` | `registration`, `session`, `password_reset`                                                                            |
-| `workspaces.color`       | `slate`, `red`, `amber`, `green`, `blue`, `violet`                                                                     |
-| `projects.status`        | `planning`, `in_progress`, `on_hold`, `completed`                                                                      |
-| `projects.type`          | `continuous`, `non_continuous`                                                                                         |
-| `tasks.priority`         | `high`, `medium`, `low`                                                                                                |
-| `tasks.status`           | `to_do`, `in_progress`, `on_hold`, `completed`                                                                         |
-| `notifications.type`     | `project_invited`, `task_assigned`, `task_priority_changed`, `task_deadline_reached`, `task_updated`, `task_commented` |
+| Column                   | Stored values                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts.status`        | `pending`, `active`, `suspended`                                                                                                          |
+| `accounts.type`          | `sudo`, `admin`, `user`                                                                                                                   |
+| `account_tokens.context` | `registration`, `session`, `password_reset`                                                                                               |
+| `workspaces.color`       | `slate`, `red`, `amber`, `green`, `blue`, `violet`                                                                                        |
+| `projects.status`        | `planning`, `in_progress`, `on_hold`, `completed`                                                                                         |
+| `projects.type`          | `continuous`, `non_continuous`                                                                                                            |
+| `tasks.priority`         | `high`, `medium`, `low`                                                                                                                   |
+| `tasks.status`           | `to_do`, `in_progress`, `on_hold`, `completed`                                                                                            |
+| `notifications.type`     | `project_created`, `project_invited`, `task_assigned`, `task_priority_changed`, `task_deadline_reached`, `task_updated`, `task_commented` |
 
 `workspaces.color` is a fixed list because Tailwind only generates the classes it finds in the source code.
 
@@ -374,22 +376,23 @@ If comments later need editing, replies or search, they should move to their own
 
 ### Delete rules
 
-| Reference                                   | On delete                   | Effect                                                 |
-| ------------------------------------------- | --------------------------- | ------------------------------------------------------ |
-| `account_tokens` → account                  | `delete_all`                | Links, sessions and reset tokens go with the account   |
-| `workspaces.owner_id` → account             | `restrict`                  | An account that owns a workspace cannot be deleted     |
-| `projects` → workspace                      | `delete_all`                | Projects go with the workspace                         |
-| `projects.owner_id` → account               | `restrict`                  | An account that manages a project cannot be deleted    |
-| `project_members` → project                 | `delete_all`                | The member list goes with the project                  |
-| `project_members` → account                 | `restrict`                  | An account that belongs to a project cannot be deleted |
-| `tasks` → project                           | `delete_all`                | Tasks and their comments go with the project           |
-| `tasks.author_id` → account                 | `restrict`                  | The author is always known                             |
-| `tasks.assignee_id` → project member        | `{:nilify, [:assignee_id]}` | The task stays and becomes unassigned                  |
-| `task_watchers` → task                      | `delete_all`                | Watchers go with the task                              |
-| `task_watchers` → project member            | `delete_all`                | Leaving a project stops all watching in it             |
-| `notifications` → task                      | `delete_all`                | Notifications go with the task                         |
-| `notifications.account_id` → project member | `delete_all`                | Leaving a project clears its notifications             |
-| `notifications.actor_id` → account          | `restrict`                  | The person who made the change is always known         |
+| Reference                                   | On delete                   | Effect                                                     |
+| ------------------------------------------- | --------------------------- | ---------------------------------------------------------- |
+| `account_tokens` → account                  | `delete_all`                | Links, sessions and reset tokens go with the account       |
+| `workspaces.owner_id` → account             | `restrict`                  | An account that owns a workspace cannot be deleted         |
+| `projects` → workspace                      | `delete_all`                | Projects go with the workspace                             |
+| `projects.owner_id` → account               | `restrict`                  | An account that manages a project cannot be deleted        |
+| `project_members` → project                 | `delete_all`                | The member list goes with the project                      |
+| `project_members` → account                 | `restrict`                  | An account that belongs to a project cannot be deleted     |
+| `tasks` → project                           | `delete_all`                | Tasks and their comments go with the project               |
+| `tasks.author_id` → account                 | `restrict`                  | The author is always known                                 |
+| `tasks.assignee_id` → project member        | `{:nilify, [:assignee_id]}` | The task stays and becomes unassigned                      |
+| `task_watchers` → task                      | `delete_all`                | Watchers go with the task                                  |
+| `task_watchers` → project member            | `delete_all`                | Leaving a project stops all watching in it                 |
+| `notifications` → task                      | `delete_all`                | Notifications go with the task                             |
+| `notifications.account_id` → project member | `delete_all`                | Leaving a project clears its notifications                 |
+| `notifications.account_id` → account        | `delete_all`                | For `project_created`, whose recipient may not be a member |
+| `notifications.actor_id` → account          | `restrict`                  | The person who made the change is always known             |
 
 - References to a project member use `project_id` together with the account. References from watchers and notifications to a task also include `project_id`.
 - Deleting a project removes its members, and their notifications go with them.
@@ -401,7 +404,7 @@ If comments later need editing, replies or search, they should move to their own
 - Only a `pending` account can be without a username or password.
 - A `non_continuous` project must have a deadline, on or after its starting date. A `continuous` project has none.
 - `completed_at` is set if, and only if, the task's status is `completed`.
-- A notification has a task unless its type is `project_invited`, and an `actor_id` unless its type is `task_deadline_reached`.
+- A notification has a task unless its type is `project_created` or `project_invited`, and an `actor_id` unless its type is `task_deadline_reached`.
 - Every column listed under [allowed values](#allowed-values) has a check constraint.
 
 ### Rules enforced by the application

@@ -21,13 +21,13 @@ msgstr "%{done} tâches terminées sur %{total}"
 msgid "Accounts are created by invitation. Ask your administrator for a registration link."
 msgstr "Les comptes sont créés sur invitation. Demandez un lien d’inscription à votre administrateur."
 
-#: lib/kairos_web/components/core_components.ex:525
+#: lib/kairos_web/components/core_components.ex:668
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Actions"
 
-#: lib/kairos_web/components/layouts.ex:327
-#: lib/kairos_web/components/layouts.ex:340
+#: lib/kairos_web/components/layouts.ex:405
+#: lib/kairos_web/components/layouts.ex:418
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Tentative de reconnexion"
@@ -47,6 +47,7 @@ msgstr "Chaque tâche a un projet, un responsable, une priorité et une échéan
 msgid "How it is progressing"
 msgstr "Où en est le travail"
 
+#: lib/kairos_web/components/core_components.ex:574
 #: lib/kairos_web/controllers/page_html.ex:31
 #, elixir-autogen, elixir-format
 msgid "In progress"
@@ -63,7 +64,7 @@ msgstr "Kairos réunit espaces de travail, projets et tâches au même endroit. 
 msgid "Know what your team is working on"
 msgstr "Sachez sur quoi travaille votre équipe"
 
-#: lib/kairos_web/components/layouts.ex:380
+#: lib/kairos_web/components/layouts.ex:458
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr "Langue"
@@ -102,12 +103,12 @@ msgstr "Préparer le lancement du projet"
 msgid "Review brand guidelines"
 msgstr "Relire la charte graphique"
 
-#: lib/kairos_web/components/core_components.ex:440
+#: lib/kairos_web/components/core_components.ex:583
 #, elixir-autogen, elixir-format
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-#: lib/kairos_web/components/layouts.ex:335
+#: lib/kairos_web/components/layouts.ex:413
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Une erreur est survenue !"
@@ -117,7 +118,7 @@ msgstr "Une erreur est survenue !"
 msgid "Statuses, comments and dashboards show what is moving and what is stuck."
 msgstr "Statuts, commentaires et tableaux de bord montrent ce qui avance et ce qui bloque."
 
-#: lib/kairos_web/components/layouts.ex:358
+#: lib/kairos_web/components/layouts.ex:436
 #, elixir-autogen, elixir-format
 msgid "Switch between light and dark"
 msgstr "Basculer entre clair et sombre"
@@ -142,7 +143,7 @@ msgstr "Nom d’utilisateur"
 msgid "Watch a task to be notified when it changes. Nobody else is disturbed."
 msgstr "Suivez une tâche pour être averti de ses changements. Personne d’autre n’est dérangé."
 
-#: lib/kairos_web/components/layouts.ex:322
+#: lib/kairos_web/components/layouts.ex:400
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Connexion Internet introuvable"
@@ -177,145 +178,464 @@ msgstr "Votre compte est suspendu. Contactez votre administrateur."
 msgid "close"
 msgstr "fermer"
 
-#: lib/kairos_web/live/workspace_live/index.ex:193
+#: lib/kairos_web/live/workspace_live/index.ex:203
 #, elixir-autogen, elixir-format
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] "%{count} projet"
 msgstr[1] "%{count} projets"
 
-#: lib/kairos_web/live/workspace_live/index.ex:216
+#: lib/kairos_web/live/workspace_live/index.ex:227
 #, elixir-autogen, elixir-format
 msgid "Amber"
 msgstr "Ambre"
 
-#: lib/kairos_web/live/workspace_live/index.ex:218
+#: lib/kairos_web/live/workspace_live/index.ex:229
 #, elixir-autogen, elixir-format
 msgid "Blue"
 msgstr "Bleu"
 
-#: lib/kairos_web/live/workspace_live/index.ex:171
+#: lib/kairos_web/live/workspace_live/index.ex:177
+#: lib/kairos_web/live/workspace_live/show.ex:243
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Annuler"
 
-#: lib/kairos_web/live/workspace_live/index.ex:140
+#: lib/kairos_web/live/workspace_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "Color"
 msgstr "Couleur"
 
-#: lib/kairos_web/live/workspace_live/index.ex:168
+#: lib/kairos_web/live/workspace_live/index.ex:174
+#: lib/kairos_web/live/workspace_live/show.ex:246
 #, elixir-autogen, elixir-format
 msgid "Create"
 msgstr "Créer"
 
-#: lib/kairos_web/components/layouts.ex:137
+#: lib/kairos_web/components/layouts.ex:146
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: lib/kairos_web/components/layouts.ex:168
-#: lib/kairos_web/components/layouts.ex:172
-#: lib/kairos_web/components/layouts.ex:286
+#: lib/kairos_web/components/layouts.ex:177
+#: lib/kairos_web/components/layouts.ex:181
+#: lib/kairos_web/components/layouts.ex:364
 #, elixir-autogen, elixir-format
 msgid "Disconnect"
 msgstr "Se déconnecter"
 
-#: lib/kairos_web/live/workspace_live/index.ex:217
+#: lib/kairos_web/live/workspace_live/index.ex:228
 #, elixir-autogen, elixir-format
 msgid "Green"
 msgstr "Vert"
 
-#: lib/kairos_web/live/workspace_live/index.ex:214
+#: lib/kairos_web/live/workspace_live/index.ex:225
 #, elixir-autogen, elixir-format
 msgid "Grey"
 msgstr "Gris"
 
-#: lib/kairos_web/components/layouts.ex:133
+#: lib/kairos_web/components/layouts.ex:142
 #, elixir-autogen, elixir-format
 msgid "Main menu"
 msgstr "Menu principal"
 
-#: lib/kairos_web/components/layouts.ex:157
+#: lib/kairos_web/components/layouts.ex:166
 #, elixir-autogen, elixir-format
 msgid "Manage accounts"
 msgstr "Gérer les comptes"
 
-#: lib/kairos_web/components/layouts.ex:151
+#: lib/kairos_web/components/layouts.ex:160
 #, elixir-autogen, elixir-format
 msgid "My tasks"
 msgstr "Mes tâches"
 
-#: lib/kairos_web/live/workspace_live/index.ex:130
+#: lib/kairos_web/live/workspace_live/index.ex:136
+#: lib/kairos_web/live/workspace_live/show.ex:209
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Nom"
 
-#: lib/kairos_web/live/workspace_live/index.ex:88
+#: lib/kairos_web/live/workspace_live/index.ex:94
 #, elixir-autogen, elixir-format
 msgid "New workspace"
 msgstr "Nouvel espace de travail"
 
-#: lib/kairos_web/live/workspace_live/index.ex:103
+#: lib/kairos_web/live/workspace_live/index.ex:109
 #, elixir-autogen, elixir-format
 msgid "No workspaces yet."
 msgstr "Aucun espace de travail pour l’instant."
 
-#: lib/kairos_web/live/workspace_live/index.ex:203
+#: lib/kairos_web/live/workspace_live/index.ex:214
 #, elixir-autogen, elixir-format
 msgid "Owned by %{name}"
 msgstr "Propriétaire : %{name}"
 
-#: lib/kairos_web/live/workspace_live/index.ex:200
+#: lib/kairos_web/live/workspace_live/index.ex:211
 #, elixir-autogen, elixir-format
 msgid "Owned by you"
 msgstr "Vous en êtes propriétaire"
 
-#: lib/kairos_web/components/layouts.ex:148
+#: lib/kairos_web/components/layouts.ex:157
+#: lib/kairos_web/live/workspace_live/show.ex:128
+#: lib/kairos_web/live/workspace_live/show.ex:134
 #, elixir-autogen, elixir-format
 msgid "Projects"
 msgstr "Projets"
 
-#: lib/kairos_web/live/workspace_live/index.ex:215
+#: lib/kairos_web/live/workspace_live/index.ex:226
 #, elixir-autogen, elixir-format
 msgid "Red"
 msgstr "Rouge"
 
-#: lib/kairos_web/components/layouts.ex:120
+#: lib/kairos_web/components/layouts.ex:129
 #, elixir-autogen, elixir-format
 msgid "Reduce or expand the menu"
 msgstr "Réduire ou agrandir le menu"
 
-#: lib/kairos_web/live/workspace_live/index.ex:219
+#: lib/kairos_web/live/workspace_live/index.ex:230
 #, elixir-autogen, elixir-format
 msgid "Violet"
 msgstr "Violet"
 
-#: lib/kairos_web/components/layouts.ex:129
+#: lib/kairos_web/components/layouts.ex:138
 #, elixir-autogen, elixir-format
 msgid "Workspace"
 msgstr "Espace de travail"
 
-#: lib/kairos_web/live/workspace_live/index.ex:53
+#: lib/kairos_web/live/workspace_live/index.ex:54
 #, elixir-autogen, elixir-format
 msgid "Workspace created."
 msgstr "Espace de travail créé."
 
-#: lib/kairos_web/components/layouts.ex:142
+#: lib/kairos_web/components/layouts.ex:151
 #: lib/kairos_web/controllers/page_html/home.html.heex:29
-#: lib/kairos_web/live/workspace_live/index.ex:18
-#: lib/kairos_web/live/workspace_live/index.ex:74
-#: lib/kairos_web/live/workspace_live/index.ex:78
+#: lib/kairos_web/live/workspace_live/index.ex:19
+#: lib/kairos_web/live/workspace_live/index.ex:80
+#: lib/kairos_web/live/workspace_live/index.ex:84
 #, elixir-autogen, elixir-format
 msgid "Workspaces"
 msgstr "Espaces de travail"
 
-#: lib/kairos_web/live/workspace_live/index.ex:66
+#: lib/kairos_web/live/workspace_live/index.ex:67
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to create workspaces."
 msgstr "Vous n’êtes pas autorisé à créer des espaces de travail."
 
-#: lib/kairos_web/components/layouts.ex:186
+#: lib/kairos_web/components/layouts.ex:250
+#: lib/kairos_web/components/layouts.ex:273
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr "Notifications"
+
+#: lib/kairos_web/components/layouts.ex:310
+#, elixir-autogen, elixir-format
+msgid "%{actor} created the project %{project} in %{workspace}."
+msgstr "%{actor} a créé le projet %{project} dans %{workspace}."
+
+#: lib/kairos_web/live/workspace_live/show.ex:285
+#, elixir-autogen, elixir-format
+msgid "%{completed} of %{count} task completed"
+msgid_plural "%{completed} of %{count} tasks completed"
+msgstr[0] "%{completed} tâche terminée sur %{count}"
+msgstr[1] "%{completed} tâches terminées sur %{count}"
+
+#: lib/kairos_web/live/workspace_live/show.ex:172
+#, elixir-autogen, elixir-format
+msgid "All"
+msgstr "Tous"
+
+#: lib/kairos_web/dates.ex:30
+#, elixir-autogen, elixir-format
+msgid "April"
+msgstr "avril"
+
+#: lib/kairos_web/dates.ex:34
+#, elixir-autogen, elixir-format
+msgid "August"
+msgstr "août"
+
+#: lib/kairos_web/live/workspace_live/show.ex:116
+#, elixir-autogen, elixir-format
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+#: lib/kairos_web/components/core_components.ex:517
+#, elixir-autogen, elixir-format
+msgid "Choose a date"
+msgstr "Choisir une date"
+
+#: lib/kairos_web/components/core_components.ex:576
+#, elixir-autogen, elixir-format
+msgid "Completed"
+msgstr "Terminé"
+
+#: lib/kairos_web/live/workspace_live/show.ex:229
+#: lib/kairos_web/live/workspace_live/show.ex:277
+#, elixir-autogen, elixir-format
+msgid "Continuous"
+msgstr "Continu"
+
+#: lib/kairos_web/live/workspace_live/show.ex:238
+#: lib/kairos_web/live/workspace_live/show.ex:273
+#, elixir-autogen, elixir-format
+msgid "Deadline"
+msgstr "Échéance"
+
+#: lib/kairos_web/dates.ex:38
+#, elixir-autogen, elixir-format
+msgid "December"
+msgstr "décembre"
+
+#: lib/kairos_web/dates.ex:28
+#, elixir-autogen, elixir-format
+msgid "February"
+msgstr "février"
+
+#: lib/kairos_web/live/workspace_live/show.ex:156
+#, elixir-autogen, elixir-format
+msgid "Filter by status"
+msgstr "Filtrer par statut"
+
+#: lib/kairos_web/dates.ex:27
+#, elixir-autogen, elixir-format
+msgid "January"
+msgstr "janvier"
+
+#: lib/kairos_web/dates.ex:33
+#, elixir-autogen, elixir-format
+msgid "July"
+msgstr "juillet"
+
+#: lib/kairos_web/dates.ex:32
+#, elixir-autogen, elixir-format
+msgid "June"
+msgstr "juin"
+
+#: lib/kairos_web/live/workspace_live/show.ex:310
+#, elixir-autogen, elixir-format
+msgid "Managed by %{name}"
+msgstr "Géré par %{name}"
+
+#: lib/kairos_web/live/workspace_live/show.ex:307
+#, elixir-autogen, elixir-format
+msgid "Managed by you"
+msgstr "Géré par vous"
+
+#: lib/kairos_web/dates.ex:29
+#, elixir-autogen, elixir-format
+msgid "March"
+msgstr "mars"
+
+#: lib/kairos_web/dates.ex:31
+#, elixir-autogen, elixir-format
+msgid "May"
+msgstr "mai"
+
+#: lib/kairos_web/live/workspace_live/show.ex:144
+#, elixir-autogen, elixir-format
+msgid "New project"
+msgstr "Nouveau projet"
+
+#: lib/kairos_web/components/core_components.ex:473
+#, elixir-autogen, elixir-format
+msgid "Next month"
+msgstr "Mois suivant"
+
+#: lib/kairos_web/components/layouts.ex:280
+#, elixir-autogen, elixir-format
+msgid "No notifications yet."
+msgstr "Aucune notification pour l’instant."
+
+#: lib/kairos_web/live/workspace_live/show.ex:181
+#, elixir-autogen, elixir-format
+msgid "No projects to show."
+msgstr "Aucun projet à afficher."
+
+#: lib/kairos_web/dates.ex:37
+#, elixir-autogen, elixir-format
+msgid "November"
+msgstr "novembre"
+
+#: lib/kairos_web/dates.ex:36
+#, elixir-autogen, elixir-format
+msgid "October"
+msgstr "octobre"
+
+#: lib/kairos_web/components/core_components.ex:575
+#, elixir-autogen, elixir-format
+msgid "On hold"
+msgstr "En pause"
+
+#: lib/kairos_web/components/core_components.ex:467
+#, elixir-autogen, elixir-format
+msgid "Pick a date"
+msgstr "Choisir une date"
+
+#: lib/kairos_web/components/core_components.ex:573
+#, elixir-autogen, elixir-format
+msgid "Planning"
+msgstr "Planification"
+
+#: lib/kairos_web/components/core_components.ex:472
+#, elixir-autogen, elixir-format
+msgid "Previous month"
+msgstr "Mois précédent"
+
+#: lib/kairos_web/live/workspace_live/show.ex:74
+#, elixir-autogen, elixir-format
+msgid "Project created."
+msgstr "Projet créé."
+
+#: lib/kairos_web/dates.ex:35
+#, elixir-autogen, elixir-format
+msgid "September"
+msgstr "septembre"
+
+#: lib/kairos_web/live/workspace_live/show.ex:233
+#, elixir-autogen, elixir-format
+msgid "Starting date"
+msgstr "Date de début"
+
+#: lib/kairos_web/live/workspace_live/show.ex:220
+#, elixir-autogen, elixir-format
+msgid "Status"
+msgstr "Statut"
+
+#: lib/kairos_web/live/workspace_live/show.ex:295
+#, elixir-autogen, elixir-format
+msgid "Tasks completed"
+msgstr "Tâches terminées"
+
+#: lib/kairos_web/live/workspace_live/show.ex:226
+#, elixir-autogen, elixir-format
+msgid "Type"
+msgstr "Type"
+
+#: lib/kairos_web/components/layouts.ex:261
+#, elixir-autogen, elixir-format
+msgid "Unread notifications"
+msgstr "Notifications non lues"
+
+#: lib/kairos_web/live/workspace_live/show.ex:228
+#, elixir-autogen, elixir-format
+msgid "With a deadline"
+msgstr "Avec une échéance"
+
+#: lib/kairos_web/live/workspace_live/show.ex:94
+#, elixir-autogen, elixir-format
+msgid "You are not allowed to create projects in this workspace."
+msgstr "Vous n’êtes pas autorisé à créer des projets dans cet espace de travail."
+
+#: lib/kairos_web/dates.ex:47
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Apr"
+msgstr "avr."
+
+#: lib/kairos_web/dates.ex:51
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Aug"
+msgstr "août"
+
+#: lib/kairos_web/dates.ex:55
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Dec"
+msgstr "déc."
+
+#: lib/kairos_web/dates.ex:45
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Feb"
+msgstr "févr."
+
+#: lib/kairos_web/dates.ex:44
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jan"
+msgstr "janv."
+
+#: lib/kairos_web/dates.ex:50
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jul"
+msgstr "juil."
+
+#: lib/kairos_web/dates.ex:49
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jun"
+msgstr "juin"
+
+#: lib/kairos_web/dates.ex:46
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Mar"
+msgstr "mars"
+
+#: lib/kairos_web/dates.ex:48
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+#: lib/kairos_web/dates.ex:54
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Nov"
+msgstr "nov."
+
+#: lib/kairos_web/dates.ex:53
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Oct"
+msgstr "oct."
+
+#: lib/kairos_web/dates.ex:52
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Sep"
+msgstr "sept."
+
+#: lib/kairos_web/dates.ex:68
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Fr"
+msgstr "ve"
+
+#: lib/kairos_web/dates.ex:64
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Mo"
+msgstr "lu"
+
+#: lib/kairos_web/dates.ex:69
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Sa"
+msgstr "sa"
+
+#: lib/kairos_web/dates.ex:70
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Su"
+msgstr "di"
+
+#: lib/kairos_web/dates.ex:67
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Th"
+msgstr "je"
+
+#: lib/kairos_web/dates.ex:65
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Tu"
+msgstr "ma"
+
+#: lib/kairos_web/dates.ex:66
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "We"
+msgstr "me"

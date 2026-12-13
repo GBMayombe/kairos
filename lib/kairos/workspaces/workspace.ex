@@ -15,6 +15,7 @@ defmodule Kairos.Workspaces.Workspace do
     field :name, :string
     field :description, :string
     field :color, Ecto.Enum, values: @colors, default: :blue
+    field :project_count, :integer, virtual: true, default: 0
 
     belongs_to :owner, Account
 
