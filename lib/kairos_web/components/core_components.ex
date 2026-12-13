@@ -265,19 +265,18 @@ defmodule KairosWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
-        <textarea
-          id={@id}
-          name={@name}
-          class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
-          ]}
-          {@rest}
-        >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
-      </label>
+    <div>
+      <label :if={@label} for={@id} class="mb-1.5 block text-sm font-semibold">{@label}</label>
+      <textarea
+        id={@id}
+        name={@name}
+        class={[
+          @class ||
+            "block min-h-24 w-full rounded-lg border border-field-line bg-canvas px-3 py-2.5 outline-brand focus:outline-2",
+          @errors != [] && (@error_class || "border-danger")
+        ]}
+        {@rest}
+      >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -538,42 +537,157 @@ defmodule KairosWeb.CoreComponents do
   defp parse_date(_value), do: nil
 
   @doc """
-  Renders the status of a project with its icon, colour and label, as listed in
-  the Interface section of context/project-overview.md.
+  Renders the status of a project or a task with its icon, colour and label, as
+  listed in the Interface section of context/project-overview.md.
 
   ## Examples
 
-      <.project_status status={:in_progress} />
+      <.status status={:in_progress} />
   """
-  attr :status, :atom, required: true, values: [:planning, :in_progress, :on_hold, :completed]
-  attr :class, :any, default: nil
+  attr :status, :atom,
+    required: true,
+    values: [:planning, :to_do, :in_progress, :on_hold, :completed]
 
-  def project_status(assigns) do
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  def status(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap",
-      @status == :planning && "text-workspace-violet",
-      @status == :in_progress && "text-workspace-blue",
-      @status == :on_hold && "text-workspace-amber",
-      @status == :completed && "text-workspace-green",
-      @class
-    ]}>
-      <Lucideicons.lightbulb :if={@status == :planning} class="size-4" aria-hidden="true" />
-      <Lucideicons.refresh_cw :if={@status == :in_progress} class="size-4" aria-hidden="true" />
-      <Lucideicons.circle_pause :if={@status == :on_hold} class="size-4" aria-hidden="true" />
-      <Lucideicons.circle_check :if={@status == :completed} class="size-4" aria-hidden="true" />
-      {project_status_label(@status)}
+    <span
+      {@rest}
+      class={[
+        "inline-flex items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap",
+        @status == :planning && "text-workspace-violet",
+        @status == :to_do && "text-workspace-slate",
+        @status == :in_progress && "text-workspace-blue",
+        @status == :on_hold && "text-workspace-amber",
+        @status == :completed && "text-workspace-green",
+        @class
+      ]}
+    >
+      <.status_icon status={@status} />
+      {status_label(@status)}
     </span>
     """
   end
 
   @doc """
-  The name of a project status.
+  Renders the icon of a status, without its colour or label.
   """
-  def project_status_label(:planning), do: gettext("Planning")
-  def project_status_label(:in_progress), do: gettext("In progress")
-  def project_status_label(:on_hold), do: gettext("On hold")
-  def project_status_label(:completed), do: gettext("Completed")
+  attr :status, :atom, required: true
+  attr :class, :any, default: "size-4"
+
+  def status_icon(assigns) do
+    ~H"""
+    <Lucideicons.lightbulb :if={@status == :planning} class={@class} aria-hidden="true" />
+    <Lucideicons.clipboard :if={@status == :to_do} class={@class} aria-hidden="true" />
+    <Lucideicons.refresh_cw :if={@status == :in_progress} class={@class} aria-hidden="true" />
+    <Lucideicons.circle_pause :if={@status == :on_hold} class={@class} aria-hidden="true" />
+    <Lucideicons.circle_check :if={@status == :completed} class={@class} aria-hidden="true" />
+    """
+  end
+
+  @doc """
+  The name of a project or task status.
+  """
+  def status_label(:planning), do: gettext("Planning")
+  def status_label(:to_do), do: gettext("To do")
+  def status_label(:in_progress), do: gettext("In progress")
+  def status_label(:on_hold), do: gettext("On hold")
+  def status_label(:completed), do: gettext("Completed")
+
+  @doc """
+  Renders the priority of a task with its icon, colour and label.
+
+  ## Examples
+
+      <.priority priority={:high} />
+  """
+  attr :priority, :atom, required: true, values: [:high, :medium, :low]
+  attr :class, :any, default: nil
+
+  def priority(assigns) do
+    ~H"""
+    <span class={[
+      "inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap",
+      priority_class(@priority),
+      @class
+    ]}>
+      <.priority_icon priority={@priority} />
+      {priority_label(@priority)}
+    </span>
+    """
+  end
+
+  @doc """
+  Renders the coloured icon of a priority, without its label.
+  """
+  attr :priority, :atom, required: true
+  attr :class, :any, default: "size-3.5 shrink-0"
+
+  def priority_icon(assigns) do
+    ~H"""
+    <Lucideicons.chevrons_up
+      :if={@priority == :high}
+      class={[@class, priority_class(:high)]}
+      aria-hidden="true"
+    />
+    <Lucideicons.minus
+      :if={@priority == :medium}
+      class={[@class, priority_class(:medium)]}
+      aria-hidden="true"
+    />
+    <Lucideicons.chevrons_down
+      :if={@priority == :low}
+      class={[@class, priority_class(:low)]}
+      aria-hidden="true"
+    />
+    """
+  end
+
+  defp priority_class(:high), do: "text-workspace-red"
+  defp priority_class(:medium), do: "text-workspace-amber"
+  defp priority_class(:low), do: "text-workspace-slate"
+
+  @doc """
+  The name of a task priority.
+  """
+  def priority_label(:high), do: gettext("High")
+  def priority_label(:medium), do: gettext("Medium")
+  def priority_label(:low), do: gettext("Low")
+
+  @doc """
+  Renders a round badge with the initials of a name, or a question mark without one.
+
+  ## Examples
+
+      <.avatar name="Alex Morgan" />
+  """
+  attr :name, :string, default: nil
+  attr :class, :any, default: "size-7 text-[0.625rem]"
+  attr :rest, :global
+
+  def avatar(assigns) do
+    ~H"""
+    <span
+      class={[
+        "grid shrink-0 place-items-center rounded-full bg-green-soft font-bold text-green-ink",
+        @class
+      ]}
+      title={@name}
+      {@rest}
+    >
+      {if @name, do: initials(@name), else: "?"}
+    </span>
+    """
+  end
+
+  @doc """
+  The first letters of the first two words of a name, in capitals.
+  """
+  def initials(name) do
+    name |> String.split() |> Enum.take(2) |> Enum.map_join(&String.first/1) |> String.upcase()
+  end
 
   defp reveal_button(assigns) do
     ~H"""

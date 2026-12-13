@@ -27,12 +27,13 @@ import topbar from "../vendor/topbar"
 import "./select"
 import "./date_picker"
 import {AutoCloseFlash} from "./flash"
+import {TaskBoard} from "./task_board"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, AutoCloseFlash},
+  hooks: {...colocatedHooks, AutoCloseFlash, TaskBoard},
 })
 
 // Show progress bar on live navigation and form submits

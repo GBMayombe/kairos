@@ -50,6 +50,11 @@ defmodule KairosWeb.Router do
       live "/workspaces/new", WorkspaceLive.Index, :new
       live "/workspaces/:uuid", WorkspaceLive.Show, :show
       live "/workspaces/:uuid/projects/new", WorkspaceLive.Show, :new_project
+      live "/projects/:uuid", ProjectLive.Show, :dashboard
+      live "/projects/:uuid/tasks", ProjectLive.Show, :tasks
+      live "/projects/:uuid/tasks/new", ProjectLive.Show, :new_task
+      live "/projects/:uuid/invite", ProjectLive.Show, :invite
+      live "/projects/:uuid/edit", ProjectLive.Show, :edit
     end
   end
 

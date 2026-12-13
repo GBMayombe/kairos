@@ -110,3 +110,12 @@ msgstr ""
 
 msgid "must be on or after the starting date"
 msgstr ""
+
+msgid "must be an active member of the project"
+msgstr ""
+
+msgid "does not match an active account"
+msgstr ""
+
+msgid "already belongs to the project"
+msgstr ""

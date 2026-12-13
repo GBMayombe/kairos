@@ -79,4 +79,57 @@ if Application.get_env(:kairos, :dev_routes) do
         })
       )
   end
+
+  # Members and tasks for two of those projects. Inviting someone who already
+  # belongs to the project is refused, and existing tasks are skipped, so running
+  # the seeds again changes nothing.
+  account = &Kairos.Repo.get_by!(Kairos.Accounts.Account, username: &1)
+  project = &Kairos.Repo.get_by!(Kairos.Projects.Project, name: &1)
+
+  for {manager, project_name, invitees} <- [
+        {"admin", "Warehouse move", ["user", "demo"]},
+        {"demo", "Daily maintenance", ["admin", "user"]}
+      ],
+      username <- invitees do
+    Kairos.Projects.invite_member(account.(manager), project.(project_name), %{
+      "username" => username
+    })
+  end
+
+  for {project_name, author, name, priority, status, assignee, deadline_in_days} <- [
+        {"Warehouse move", "admin", "Plan the moving weekend", :high, :to_do, "admin", 8},
+        {"Warehouse move", "admin", "Book the forklift", :medium, :to_do, "user", -2},
+        {"Warehouse move", "user", "Tell customers about closing days", :medium, :to_do, "admin",
+         23},
+        {"Warehouse move", "admin", "Train the team on new safety rules", :medium, :to_do, nil,
+         33},
+        {"Warehouse move", "admin", "Order shelving", :high, :in_progress, "demo", -3},
+        {"Warehouse move", "user", "Give suppliers the new delivery address", :high, :in_progress,
+         "user", 5},
+        {"Warehouse move", "admin", "Draw the new floor plan", :medium, :in_progress, "demo", 3},
+        {"Warehouse move", "admin", "Install network and scanners", :high, :on_hold, "demo", 10},
+        {"Warehouse move", "admin", "Sell the old pallet racks", :low, :on_hold, "user", 38},
+        {"Warehouse move", "admin", "Sign the lease for the new site", :high, :completed, "admin",
+         -30},
+        {"Warehouse move", "user", "Count current stock", :high, :completed, "user", -9},
+        {"Daily maintenance", "demo", "Check the fire extinguishers", :high, :to_do, "user", 4},
+        {"Daily maintenance", "demo", "Replace the hall lights", :low, :completed, "admin", nil}
+      ],
+      %{} = project = project.(project_name),
+      !Kairos.Repo.get_by(Kairos.Tasks.Task, project_id: project.id, name: name) do
+    assignee_id = assignee && account.(assignee).id
+    deadline = deadline_in_days && Date.add(today, deadline_in_days)
+
+    {:ok, task} =
+      Kairos.Tasks.create_task(account.(author), project, %{
+        name: name,
+        priority: priority,
+        assignee_id: assignee_id,
+        deadline: deadline
+      })
+
+    if status != :to_do do
+      {:ok, _task} = Kairos.Tasks.move_task(account.(author), project, task.uuid, status)
+    end
+  end
 end

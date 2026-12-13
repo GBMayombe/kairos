@@ -289,7 +289,7 @@ defmodule KairosWeb.Layouts do
         <ul id="notifications-list" class="mt-1.5 max-h-96 overflow-y-auto">
           <li :for={notification <- @notifications.list} id={"notification-#{notification.uuid}"}>
             <.link
-              navigate={~p"/workspaces/#{notification.project.workspace.uuid}"}
+              navigate={notification_path(notification)}
               class="flex gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-line"
             >
               <span
@@ -311,6 +311,32 @@ defmodule KairosWeb.Layouts do
       </div>
     </div>
     """
+  end
+
+  defp notification_path(%{type: :project_created, project: project}) do
+    ~p"/workspaces/#{project.workspace.uuid}"
+  end
+
+  defp notification_path(%{type: :project_invited, project: project}) do
+    ~p"/projects/#{project.uuid}"
+  end
+
+  # Tasks have no page of their own yet.
+  defp notification_path(%{project: project}), do: ~p"/projects/#{project.uuid}/tasks"
+
+  defp notification_text(%{type: :project_invited} = notification) do
+    gettext("%{actor} added you to the project %{project}.",
+      actor: Account.display_name(notification.actor),
+      project: notification.project.name
+    )
+  end
+
+  defp notification_text(%{type: :task_assigned} = notification) do
+    gettext("%{actor} assigned you the task %{task} in %{project}.",
+      actor: Account.display_name(notification.actor),
+      task: notification.task.name,
+      project: notification.project.name
+    )
   end
 
   defp notification_text(%{type: :project_created} = notification) do
@@ -378,10 +404,6 @@ defmodule KairosWeb.Layouts do
   defp close_account_menu do
     JS.hide(to: "#account-menu")
     |> JS.set_attribute({"aria-expanded", "false"}, to: "#account-menu-button")
-  end
-
-  defp initials(name) do
-    name |> String.split() |> Enum.take(2) |> Enum.map_join(&String.first/1) |> String.upcase()
   end
 
   @doc """

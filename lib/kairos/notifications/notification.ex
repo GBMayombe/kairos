@@ -8,6 +8,7 @@ defmodule Kairos.Notifications.Notification do
 
   alias Kairos.Accounts.Account
   alias Kairos.Projects.Project
+  alias Kairos.Tasks.Task
 
   @types [
     :project_created,
@@ -27,6 +28,7 @@ defmodule Kairos.Notifications.Notification do
     belongs_to :account, Account
     belongs_to :actor, Account
     belongs_to :project, Project
+    belongs_to :task, Task
 
     timestamps(type: :utc_datetime, updated_at: false)
   end
