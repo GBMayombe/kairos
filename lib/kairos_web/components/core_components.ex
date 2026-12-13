@@ -151,6 +151,7 @@ defmodule KairosWeb.CoreComponents do
   attr :id, :any, default: nil
   attr :name, :any
   attr :label, :string, default: nil
+  attr :description, :string, default: nil, doc: "help text under select inputs"
   attr :value, :any
 
   attr :type, :string,
@@ -165,7 +166,7 @@ defmodule KairosWeb.CoreComponents do
   attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
   attr :prompt, :string, default: nil, doc: "the prompt for select inputs"
   attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
-  attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
+  attr :multiple, :boolean, default: false, doc: "sends a list; not supported by select inputs"
   attr :class, :string, default: nil, doc: "the input class to use over defaults"
   attr :error_class, :string, default: nil, doc: "the input error class to use over defaults"
 
@@ -213,22 +214,26 @@ defmodule KairosWeb.CoreComponents do
     """
   end
 
+  # Follows the shadcn field select: label, select, optional description, then
+  # errors. See select/1 for the select itself.
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label>
-        <span :if={@label} class="label mb-1">{@label}</span>
-        <select
-          id={@id}
-          name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
-          multiple={@multiple}
-          {@rest}
-        >
-          <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
-        </select>
-      </label>
+    <div class="flex flex-col gap-2">
+      <label :if={@label} for={@id} class="text-sm font-semibold">{@label}</label>
+      <.select
+        id={@id}
+        name={@name}
+        value={@value}
+        options={@options}
+        prompt={@prompt}
+        invalid={@errors != []}
+        class={@class}
+        aria-describedby={@description && "#{@id}-description"}
+        {@rest}
+      />
+      <p :if={@description} id={"#{@id}-description"} class="text-sm text-muted">
+        {@description}
+      </p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -278,6 +283,134 @@ defmodule KairosWeb.CoreComponents do
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
+  end
+
+  @doc """
+  Renders a select in the style of the shadcn select: a button showing the
+  chosen option, which opens a list with a check beside the chosen option.
+
+  The value is sent in a hidden input, so it works in any form. assets/js/select.js
+  opens the list, handles the keyboard and sends `input` and `change` events, so
+  `phx-change` works too. Add `data-submit-on-change` to submit the form as soon
+  as an option is chosen.
+
+  ## Examples
+
+      <.select id="department" name="department" options={[{"Design", "design"}]} />
+  """
+  attr :id, :string, required: true
+  attr :name, :string, required: true
+  attr :value, :any, default: nil
+  attr :options, :list, required: true, doc: "labels and values, as for options_for_select/2"
+  attr :prompt, :string, default: nil, doc: "shown, and sent as an empty value, until a choice"
+  attr :invalid, :boolean, default: false
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start end),
+    doc: "side the list lines up with"
+
+  attr :class, :any, default: nil, doc: "the button class to use over defaults"
+  attr :compact, :boolean, default: false, doc: "only shows the icon on phones"
+  attr :rest, :global, include: ~w(disabled form data-submit-on-change)
+  slot :icon, doc: "shown before the chosen option"
+
+  def select(assigns) do
+    options = normalize_options(assigns.options)
+    value = if is_nil(assigns.value), do: "", else: to_string(assigns.value)
+    options = if assigns.prompt, do: [{assigns.prompt, ""} | options], else: options
+    selected = Enum.find(options, fn {_label, v} -> v == value end)
+
+    assigns =
+      assign(assigns,
+        options: options,
+        value: if(selected, do: value, else: ""),
+        selected_label: selected && elem(selected, 0)
+      )
+
+    ~H"""
+    <div class="relative" data-select data-submit-on-change={@rest[:"data-submit-on-change"]}>
+      <input
+        type="hidden"
+        name={@name}
+        value={@value}
+        form={@rest[:form]}
+        disabled={@rest[:disabled]}
+        data-select-input
+      />
+      <button
+        type="button"
+        id={@id}
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls={"#{@id}-listbox"}
+        aria-invalid={@invalid && "true"}
+        phx-mounted={JS.ignore_attributes(["aria-expanded"])}
+        data-select-trigger
+        class={[
+          @class ||
+            "flex h-11 w-full items-center gap-2 rounded-lg border border-field-line bg-canvas px-3 text-left text-sm shadow-xs",
+          "cursor-pointer outline-brand transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50",
+          @invalid && "border-danger"
+        ]}
+        {Map.drop(@rest, [:form, :"data-submit-on-change"])}
+      >
+        {render_slot(@icon)}
+        <span
+          data-select-value
+          data-placeholder={@value == "" && @prompt && ""}
+          class={[
+            "min-w-0 flex-1 truncate data-placeholder:text-muted",
+            @compact && "max-md:sr-only"
+          ]}
+        >
+          {@selected_label}
+        </span>
+        <Lucideicons.chevron_down
+          class={["size-4 shrink-0 text-muted", @compact && "max-md:hidden"]}
+          aria-hidden="true"
+        />
+      </button>
+      <div
+        id={"#{@id}-listbox"}
+        role="listbox"
+        aria-labelledby={@id}
+        tabindex="-1"
+        hidden
+        phx-mounted={JS.ignore_attributes(["hidden"])}
+        data-select-content
+        class={[
+          "absolute top-full z-50 mt-1 max-h-72 min-w-full overflow-y-auto rounded-lg border border-line bg-surface p-1 text-ink shadow-md",
+          if(@align == "end", do: "right-0", else: "left-0")
+        ]}
+      >
+        <div
+          :for={{{label, value}, index} <- Enum.with_index(@options)}
+          id={"#{@id}-option-#{index}"}
+          role="option"
+          tabindex="-1"
+          aria-selected={to_string(value == @value)}
+          data-value={value}
+          data-label={label}
+          class="group flex min-h-9 cursor-pointer items-center justify-between gap-4 rounded-md px-2 text-sm whitespace-nowrap outline-none select-none hover:bg-line focus:bg-line"
+        >
+          {label}
+          <Lucideicons.check
+            class="invisible size-4 shrink-0 group-aria-selected:visible"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp normalize_options(options) do
+    Enum.map(options, fn
+      {label, value} -> {to_string(label), to_string(value)}
+      value -> {to_string(value), to_string(value)}
+    end)
   end
 
   defp reveal_button(assigns) do

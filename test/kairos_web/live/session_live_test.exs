@@ -14,7 +14,7 @@ defmodule KairosWeb.SessionLiveTest do
       )
       |> submit_form(conn)
 
-    assert redirected_to(conn) == ~p"/"
+    assert redirected_to(conn) == ~p"/workspaces"
     assert get_session(conn, :account_token)
   end
 
@@ -24,8 +24,8 @@ defmodule KairosWeb.SessionLiveTest do
     assert has_element?(view, "#account_password-reveal[aria-label]")
   end
 
-  test "logged-in accounts are sent to the home page", %{conn: conn} do
-    assert {:error, {:redirect, %{to: "/"}}} =
+  test "logged-in accounts are sent to their workspaces", %{conn: conn} do
+    assert {:error, {:redirect, %{to: "/workspaces"}}} =
              conn |> log_in(account_fixture()) |> live(~p"/login")
   end
 end

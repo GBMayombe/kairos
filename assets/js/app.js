@@ -24,6 +24,7 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/kairos"
 import topbar from "../vendor/topbar"
+import "./select"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -81,8 +82,3 @@ if (process.env.NODE_ENV === "development") {
   })
 }
 
-
-// Selects that act as soon as a choice is made, such as the language menu
-document.addEventListener("change", ({target}) => {
-  if (target.matches("select[data-submit-on-change]")) target.form.requestSubmit()
-})

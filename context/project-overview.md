@@ -229,6 +229,8 @@ Pages share one layout and one set of function components in `KairosWeb.CoreComp
 
 Each icon is a component named after it, for example `<Lucideicons.circle_check class="size-4" aria-hidden="true" />`.
 
+Every page is responsive and works on phones as well as on desktop. Selects follow the [shadcn field select](https://ui.shadcn.com/docs/components/base/field#select) through `<.select>` and `<.input type="select">`, never a native `<select>`, and date pickers follow the [shadcn basic date picker](https://ui.shadcn.com/docs/components/base/date-picker#basic).
+
 ---
 
 ## Data model
