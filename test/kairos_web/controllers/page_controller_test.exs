@@ -17,6 +17,7 @@ defmodule KairosWeb.PageControllerTest do
 
     assert LazyHTML.text(page["#current-username"]) =~ account.username
     assert Enum.count(page["#logout"]) == 1
+    assert LazyHTML.attribute(page["#hero-workspaces"], "href") == [~p"/workspaces"]
     assert Enum.empty?(page["#header-login"])
     assert Enum.empty?(page["#hero-login"])
   end

@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
 msgid "can't be blank"
-msgstr ""
+msgstr "doit être rempli"
 
 msgid "has already been taken"
 msgstr ""
@@ -78,8 +78,8 @@ msgstr[1] ""
 
 msgid "should be at most %{count} character(s)"
 msgid_plural "should be at most %{count} character(s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "ne doit pas dépasser %{count} caractère"
+msgstr[1] "ne doit pas dépasser %{count} caractères"
 
 msgid "should be at most %{count} byte(s)"
 msgid_plural "should be at most %{count} byte(s)"

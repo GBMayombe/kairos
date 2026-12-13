@@ -5,6 +5,8 @@ defmodule KairosWeb.Layouts do
   """
   use KairosWeb, :html
 
+  alias Kairos.Accounts.Account
+
   # Embed all files in layouts/* within this module.
   # The default root.html.heex file contains the HTML
   # skeleton of your application, namely HTML headers
@@ -78,6 +80,215 @@ defmodule KairosWeb.Layouts do
   end
 
   @doc """
+  Renders the layout of pages for logged-in accounts: the navigation, beside the
+  page on desktop and above it on phones, and a header.
+
+  ## Examples
+
+      <Layouts.app_shell flash={@flash} current_scope={@current_scope} active={:workspaces}>
+        <h1>Content</h1>
+      </Layouts.app_shell>
+
+  """
+  attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr :current_scope, :map, required: true, doc: "the scope of the logged-in account"
+  attr :active, :atom, required: true, doc: "the navigation entry of the current page"
+
+  slot :inner_block, required: true
+
+  def app_shell(assigns) do
+    ~H"""
+    <div class="md:flex">
+      <aside
+        id="sidebar"
+        class="border-b border-line bg-surface px-2 pt-3.5 pb-2.5 md:sticky md:top-0 md:flex md:h-dvh md:w-57 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0 md:px-3.5 collapsed:w-17"
+      >
+        <div class="flex items-center justify-between gap-2 px-2 md:px-0 collapsed:flex-col">
+          <.link href={~p"/"} class="flex items-center gap-2.5 rounded-lg">
+            <span class="grid size-[2.1875rem] place-items-center rounded-lg bg-brand text-on-brand">
+              <Lucideicons.check_check class="size-5" stroke-width="1.75" aria-hidden="true" />
+            </span>
+            <span class="font-display text-lg font-bold tracking-tight collapsed:sr-only">
+              Kairos
+            </span>
+          </.link>
+          <button
+            id="sidebar-toggle"
+            type="button"
+            phx-click={JS.dispatch("phx:toggle-sidebar")}
+            aria-label={gettext("Reduce or expand the menu")}
+            class="hidden size-9 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink md:grid"
+          >
+            <Lucideicons.panel_left_close class="size-4 collapsed:hidden" aria-hidden="true" />
+            <Lucideicons.panel_left_open class="hidden size-4 collapsed:block" aria-hidden="true" />
+          </button>
+        </div>
+
+        <p class="mt-4.5 mb-3 hidden px-2.5 text-xs font-semibold text-muted md:block collapsed:hidden">
+          {gettext("Workspace")}
+        </p>
+
+        <nav
+          aria-label={gettext("Main menu")}
+          class="mt-4 flex gap-1 md:mt-0 md:flex-col md:gap-1.5 collapsed:mt-4"
+        >
+          <%!-- Entries without a link are for pages that do not exist yet --%>
+          <.nav_item id="nav-dashboard" label={gettext("Dashboard")}>
+            <Lucideicons.layout_dashboard class="size-4.5 shrink-0" aria-hidden="true" />
+          </.nav_item>
+          <.nav_item
+            id="nav-workspaces"
+            label={gettext("Workspaces")}
+            navigate={~p"/workspaces"}
+            active={@active == :workspaces}
+          >
+            <Lucideicons.layers class="size-4.5 shrink-0" aria-hidden="true" />
+          </.nav_item>
+          <.nav_item id="nav-projects" label={gettext("Projects")}>
+            <Lucideicons.folder_kanban class="size-4.5 shrink-0" aria-hidden="true" />
+          </.nav_item>
+          <.nav_item id="nav-tasks" label={gettext("My tasks")}>
+            <Lucideicons.square_check_big class="size-4.5 shrink-0" aria-hidden="true" />
+          </.nav_item>
+          <.nav_item
+            :if={@current_scope.account.type == :sudo}
+            id="nav-accounts"
+            label={gettext("Manage accounts")}
+          >
+            <Lucideicons.users class="size-4.5 shrink-0" aria-hidden="true" />
+          </.nav_item>
+        </nav>
+
+        <div class="mt-auto hidden border-t border-line pt-3 md:block">
+          <.link
+            id="logout"
+            href={~p"/logout"}
+            method="delete"
+            title={gettext("Disconnect")}
+            class="flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-[0.9375rem] font-semibold text-muted transition-colors hover:bg-line hover:text-ink collapsed:justify-center"
+          >
+            <Lucideicons.log_out class="size-4.5 shrink-0" aria-hidden="true" />
+            <span class="collapsed:sr-only">{gettext("Disconnect")}</span>
+          </.link>
+        </div>
+      </aside>
+
+      <div class="min-w-0 flex-1">
+        <header class="flex h-16.5 items-center justify-end gap-1 border-b border-line bg-surface px-4 md:gap-2 md:px-7">
+          <.locale_select compact />
+          <.theme_toggle />
+          <.account_menu account={@current_scope.account} />
+        </header>
+
+        <main class="mx-auto max-w-[68rem] px-4 pt-7 pb-16 md:px-3">
+          {render_slot(@inner_block)}
+        </main>
+      </div>
+    </div>
+
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :navigate, :string, default: nil
+  attr :active, :boolean, default: false
+  slot :inner_block, required: true, doc: "the icon"
+
+  defp nav_item(assigns) do
+    assigns =
+      assign(assigns, :class, [
+        "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-0.5 py-2 text-center text-[0.625rem] leading-tight font-semibold",
+        "md:min-h-10 md:flex-none md:flex-row md:gap-3 md:px-2.5 md:py-1 md:text-left md:text-[0.9375rem]",
+        "collapsed:justify-center",
+        if(assigns.active, do: "bg-green-soft text-green-ink", else: "text-muted"),
+        assigns.navigate && not assigns.active && "transition-colors hover:bg-line hover:text-ink"
+      ])
+
+    ~H"""
+    <.link
+      :if={@navigate}
+      id={@id}
+      navigate={@navigate}
+      title={@label}
+      aria-current={@active && "page"}
+      class={@class}
+    >
+      {render_slot(@inner_block)}
+      <span class="collapsed:sr-only">{@label}</span>
+    </.link>
+    <span :if={!@navigate} id={@id} title={@label} aria-disabled="true" class={@class}>
+      {render_slot(@inner_block)}
+      <span class="collapsed:sr-only">{@label}</span>
+    </span>
+    """
+  end
+
+  attr :account, :map, required: true
+
+  defp account_menu(assigns) do
+    assigns = assign(assigns, :name, Account.display_name(assigns.account))
+
+    ~H"""
+    <div class="relative" phx-click-away={close_account_menu()}>
+      <button
+        id="account-menu-button"
+        type="button"
+        phx-click={
+          JS.toggle(to: "#account-menu")
+          |> JS.toggle_attribute({"aria-expanded", "true", "false"})
+        }
+        phx-window-keydown={close_account_menu()}
+        phx-key="Escape"
+        aria-expanded="false"
+        aria-controls="account-menu"
+        class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-1.5 transition-colors hover:bg-line"
+      >
+        <span
+          class="grid size-8.5 shrink-0 place-items-center rounded-full bg-green-soft text-xs font-bold text-green-ink"
+          aria-hidden="true"
+        >
+          {initials(@name)}
+        </span>
+        <span id="current-account" class="max-w-48 truncate text-sm font-semibold max-md:sr-only">
+          {@name}
+        </span>
+        <Lucideicons.chevron_down class="size-3.5 text-muted max-md:hidden" aria-hidden="true" />
+      </button>
+
+      <div
+        id="account-menu"
+        class="absolute top-full right-0 z-10 mt-2 hidden w-56 rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+      >
+        <div class="border-b border-line px-2.5 pt-1.5 pb-2.5">
+          <p class="truncate text-sm font-semibold">{@name}</p>
+          <p class="truncate text-xs text-muted">{@account.username}</p>
+        </div>
+        <.link
+          id="account-menu-logout"
+          href={~p"/logout"}
+          method="delete"
+          class="mt-1.5 flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold text-muted transition-colors hover:bg-line hover:text-ink"
+        >
+          <Lucideicons.log_out class="size-4" aria-hidden="true" />
+          {gettext("Disconnect")}
+        </.link>
+      </div>
+    </div>
+    """
+  end
+
+  defp close_account_menu do
+    JS.hide(to: "#account-menu")
+    |> JS.set_attribute({"aria-expanded", "false"}, to: "#account-menu-button")
+  end
+
+  defp initials(name) do
+    name |> String.split() |> Enum.take(2) |> Enum.map_join(&String.first/1) |> String.upcase()
+  end
+
+  @doc """
   Shows the flash group with standard titles and content.
 
   ## Examples
@@ -141,6 +352,8 @@ defmodule KairosWeb.Layouts do
   end
 
   # Submitted by assets/js/app.js as soon as a language is chosen.
+  attr :compact, :boolean, default: false, doc: "only shows the icon on phones"
+
   defp locale_select(assigns) do
     ~H"""
     <.form for={%{}} id="locale-form" action={~p"/locale"} method="put" class="relative">
@@ -154,7 +367,11 @@ defmodule KairosWeb.Layouts do
         aria-label={gettext("Language")}
         autocomplete="off"
         data-submit-on-change
-        class="h-10 cursor-pointer rounded-lg border border-line bg-surface pr-1 pl-7.5 text-sm font-medium"
+        class={[
+          "h-10 cursor-pointer rounded-lg border border-line bg-surface pr-1 pl-7.5 text-sm font-medium",
+          @compact &&
+            "max-md:w-9 max-md:appearance-none max-md:border-transparent max-md:pr-0 max-md:text-transparent [&>option]:text-ink"
+        ]}
       >
         {Phoenix.HTML.Form.options_for_select(
           KairosWeb.Locale.options(),

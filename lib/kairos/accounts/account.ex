@@ -20,4 +20,14 @@ defmodule Kairos.Accounts.Account do
 
     timestamps(type: :utc_datetime)
   end
+
+  @doc """
+  Full name, or the username of an account that has none.
+  """
+  def display_name(%__MODULE__{} = account) do
+    case Enum.filter([account.first_name, account.last_name], & &1) do
+      [] -> account.username
+      names -> Enum.join(names, " ")
+    end
+  end
 end
