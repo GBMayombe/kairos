@@ -41,9 +41,15 @@ defmodule KairosWeb.Router do
     pipe_through [:browser, :require_authenticated]
 
     live_session :logged_in,
-      on_mount: [KairosWeb.Locale, {KairosWeb.AccountAuth, :require_authenticated}] do
+      on_mount: [
+        KairosWeb.Locale,
+        {KairosWeb.AccountAuth, :require_authenticated},
+        KairosWeb.NotificationBell
+      ] do
       live "/workspaces", WorkspaceLive.Index, :index
       live "/workspaces/new", WorkspaceLive.Index, :new
+      live "/workspaces/:uuid", WorkspaceLive.Show, :show
+      live "/workspaces/:uuid/projects/new", WorkspaceLive.Show, :new_project
     end
   end
 

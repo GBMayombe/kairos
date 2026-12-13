@@ -2,6 +2,7 @@ defmodule Kairos.WorkspacesTest do
   use Kairos.DataCase, async: true
 
   import Kairos.AccountsFixtures
+  import Kairos.ProjectsFixtures
   import Kairos.WorkspacesFixtures
 
   alias Kairos.Workspaces
@@ -29,6 +30,41 @@ defmodule Kairos.WorkspacesTest do
 
     test "gives user accounts none" do
       assert listed_ids(account_fixture(type: :user)) == []
+    end
+
+    test "gives project members the workspace of their projects", %{foreign: foreign} do
+      user = account_fixture(type: :user)
+      foreign |> project_fixture(account_fixture(type: :admin)) |> add_member(user)
+
+      assert listed_ids(user) == [foreign.id]
+    end
+
+    test "counts the projects the account can see", %{admin: admin, own: own} do
+      project_fixture(own, admin)
+      project_fixture(own, account_fixture(type: :admin))
+
+      assert [%{project_count: 1}] = Workspaces.list_workspaces(admin)
+      assert [%{project_count: 2} | _] = Workspaces.list_workspaces(account_fixture(type: :sudo))
+    end
+  end
+
+  describe "get_workspace!/2" do
+    test "gets a workspace the account can see, with its owner" do
+      admin = account_fixture(type: :admin)
+      workspace = workspace_fixture(admin)
+
+      assert %{id: id, owner: %{id: owner_id}} = Workspaces.get_workspace!(admin, workspace.uuid)
+      assert {id, owner_id} == {workspace.id, admin.id}
+      assert Workspaces.get_workspace!(account_fixture(type: :sudo), workspace.uuid)
+    end
+
+    test "raises the same error for a hidden, missing or malformed workspace" do
+      hidden = workspace_fixture(account_fixture(type: :admin))
+      admin = account_fixture(type: :admin)
+
+      for uuid <- [hidden.uuid, Ecto.UUID.generate(), "not-a-uuid"] do
+        assert_raise Ecto.NoResultsError, fn -> Workspaces.get_workspace!(admin, uuid) end
+      end
     end
   end
 

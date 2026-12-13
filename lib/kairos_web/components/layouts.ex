@@ -86,7 +86,12 @@ defmodule KairosWeb.Layouts do
 
   ## Examples
 
-      <Layouts.app_shell flash={@flash} current_scope={@current_scope} active={:workspaces}>
+      <Layouts.app_shell
+        flash={@flash}
+        current_scope={@current_scope}
+        notifications={@notifications}
+        active={:workspaces}
+      >
         <h1>Content</h1>
       </Layouts.app_shell>
 
@@ -94,6 +99,10 @@ defmodule KairosWeb.Layouts do
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :current_scope, :map, required: true, doc: "the scope of the logged-in account"
   attr :active, :atom, required: true, doc: "the navigation entry of the current page"
+
+  attr :notifications, :map,
+    required: true,
+    doc: "the state of the notification bell, assigned by KairosWeb.NotificationBell"
 
   slot :inner_block, required: true
 
@@ -145,7 +154,7 @@ defmodule KairosWeb.Layouts do
           >
             <Lucideicons.layers class="size-4.5 shrink-0" aria-hidden="true" />
           </.nav_item>
-          <.nav_item id="nav-projects" label={gettext("Projects")}>
+          <.nav_item id="nav-projects" label={gettext("Projects")} active={@active == :projects}>
             <Lucideicons.folder_kanban class="size-4.5 shrink-0" aria-hidden="true" />
           </.nav_item>
           <.nav_item id="nav-tasks" label={gettext("My tasks")}>
@@ -175,19 +184,11 @@ defmodule KairosWeb.Layouts do
       </aside>
 
       <div class="min-w-0 flex-1">
-        <header class="flex h-16.5 items-center justify-end gap-1 border-b border-line bg-surface px-4 md:gap-2 md:px-7">
+        <header class="relative flex h-16.5 items-center justify-end gap-1 border-b border-line bg-surface px-4 md:gap-2 md:px-7">
           <.locale_select compact />
           <.theme_toggle />
           <span class="mx-1 h-6 w-px bg-line md:mx-3" aria-hidden="true"></span>
-          <%!-- Does nothing until accounts receive notifications --%>
-          <button
-            id="notifications-button"
-            type="button"
-            aria-label={gettext("Notifications")}
-            class="grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink"
-          >
-            <Lucideicons.bell class="size-[1.125rem]" aria-hidden="true" />
-          </button>
+          <.notification_bell notifications={@notifications} />
           <.account_menu account={@current_scope.account} />
         </header>
 
@@ -229,11 +230,95 @@ defmodule KairosWeb.Layouts do
       {render_slot(@inner_block)}
       <span class="collapsed:sr-only">{@label}</span>
     </.link>
-    <span :if={!@navigate} id={@id} title={@label} aria-disabled="true" class={@class}>
+    <span
+      :if={!@navigate}
+      id={@id}
+      title={@label}
+      aria-disabled={!@active && "true"}
+      aria-current={@active && "page"}
+      class={@class}
+    >
       {render_slot(@inner_block)}
       <span class="collapsed:sr-only">{@label}</span>
     </span>
     """
+  end
+
+  # Events are handled by KairosWeb.NotificationBell.
+  attr :notifications, :map, required: true
+
+  defp notification_bell(assigns) do
+    ~H"""
+    <div class="md:relative" phx-click-away={@notifications.open? && "close-notifications"}>
+      <button
+        id="notifications-button"
+        type="button"
+        phx-click="toggle-notifications"
+        aria-label={gettext("Notifications")}
+        aria-expanded={to_string(@notifications.open?)}
+        aria-controls="notifications-panel"
+        class="relative grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink"
+      >
+        <Lucideicons.bell class="size-[1.125rem]" aria-hidden="true" />
+        <span
+          :if={@notifications.unread?}
+          id="notifications-unread"
+          class="absolute top-2 right-2.5 size-2 rounded-full bg-workspace-amber ring-2 ring-surface"
+        >
+          <span class="sr-only">{gettext("Unread notifications")}</span>
+        </span>
+      </button>
+
+      <div
+        :if={@notifications.open?}
+        id="notifications-panel"
+        phx-window-keydown="close-notifications"
+        phx-key="Escape"
+        class="absolute top-full right-4 left-4 z-20 mt-1 rounded-xl border border-line bg-surface p-1.5 shadow-lg md:right-0 md:left-auto md:mt-2 md:w-88"
+      >
+        <p class="border-b border-line px-2.5 pt-1.5 pb-2.5 text-sm font-semibold">
+          {gettext("Notifications")}
+        </p>
+        <p
+          :if={@notifications.list == []}
+          id="notifications-empty"
+          class="px-2.5 py-6 text-center text-sm text-muted"
+        >
+          {gettext("No notifications yet.")}
+        </p>
+        <ul id="notifications-list" class="mt-1.5 max-h-96 overflow-y-auto">
+          <li :for={notification <- @notifications.list} id={"notification-#{notification.uuid}"}>
+            <.link
+              navigate={~p"/workspaces/#{notification.project.workspace.uuid}"}
+              class="flex gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-line"
+            >
+              <span
+                class={[
+                  "mt-1.5 size-2 shrink-0 rounded-full",
+                  if(notification.read_at, do: "bg-transparent", else: "bg-brand")
+                ]}
+                aria-hidden="true"
+              />
+              <span class="min-w-0">
+                <span class="block text-sm break-words">{notification_text(notification)}</span>
+                <span class="block text-xs text-muted">
+                  {KairosWeb.Dates.short(DateTime.to_date(notification.inserted_at))}
+                </span>
+              </span>
+            </.link>
+          </li>
+        </ul>
+      </div>
+    </div>
+    """
+  end
+
+  defp notification_text(%{type: :project_created} = notification) do
+    gettext("%{actor} created the project %{project} in %{workspace}.",
+      actor: Account.display_name(notification.actor),
+      project: notification.project.name,
+      workspace: notification.project.workspace.name
+    )
   end
 
   attr :account, :map, required: true

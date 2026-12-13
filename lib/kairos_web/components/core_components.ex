@@ -60,7 +60,7 @@ defmodule KairosWeb.CoreComponents do
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
-      phx-hook={@auto_close && ".AutoCloseFlash"}
+      phx-hook={@auto_close && "AutoCloseFlash"}
       role="alert"
       class="fixed top-4 right-4 left-4 z-50 sm:left-auto"
       {@rest}
@@ -82,19 +82,6 @@ defmodule KairosWeb.CoreComponents do
         </button>
       </div>
     </div>
-    <script :type={Phoenix.LiveView.ColocatedHook} name=".AutoCloseFlash">
-      // Runs the flash's own phx-click, so the server forgets it as on a manual close.
-      // A new message in the same flash starts the 10 seconds again.
-      export default {
-        mounted() { this.schedule() },
-        updated() { this.schedule() },
-        destroyed() { clearTimeout(this.timer) },
-        schedule() {
-          clearTimeout(this.timer)
-          this.timer = setTimeout(() => this.js().exec(this.el.getAttribute("phx-click")), 10000)
-        },
-      }
-    </script>
     """
   end
 
@@ -253,6 +240,24 @@ defmodule KairosWeb.CoreComponents do
       <p :if={@description} id={"#{@id}-description"} class="text-sm text-muted">
         {@description}
       </p>
+      <.error :for={msg <- @errors}>{msg}</.error>
+    </div>
+    """
+  end
+
+  # Follows the shadcn basic date picker. See date_picker/1.
+  def input(%{type: "date"} = assigns) do
+    ~H"""
+    <div class="flex flex-col gap-2">
+      <label :if={@label} for={@id} class="text-sm font-semibold">{@label}</label>
+      <.date_picker
+        id={@id}
+        name={@name}
+        value={@value}
+        invalid={@errors != []}
+        class={@class}
+        {@rest}
+      />
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -431,6 +436,144 @@ defmodule KairosWeb.CoreComponents do
       value -> {to_string(value), to_string(value)}
     end)
   end
+
+  @doc """
+  Renders a date picker in the style of the shadcn basic date picker: a button
+  showing the chosen date, which opens a calendar of one month.
+
+  The date is sent as `YYYY-MM-DD` in a hidden input, so it works in any form.
+  assets/js/date_picker.js draws the calendar, handles the keyboard and sends
+  `input` and `change` events, so `phx-change` works too. Weeks start on Monday.
+
+  ## Examples
+
+      <.date_picker id="deadline" name="deadline" value={~D[2027-01-29]} />
+  """
+  attr :id, :string, required: true
+  attr :name, :string, required: true
+  attr :value, :any, default: nil, doc: "a Date, or a YYYY-MM-DD string"
+  attr :placeholder, :string, default: nil, doc: "shown until a date is chosen"
+  attr :invalid, :boolean, default: false
+  attr :class, :any, default: nil, doc: "the button class to use over defaults"
+  attr :rest, :global, include: ~w(disabled form)
+
+  def date_picker(assigns) do
+    date = parse_date(assigns.value)
+
+    assigns =
+      assign(assigns,
+        value: if(date, do: Date.to_iso8601(date), else: ""),
+        label: date && KairosWeb.Dates.long(date),
+        placeholder: assigns.placeholder || gettext("Pick a date"),
+        labels:
+          Jason.encode!(%{
+            months: KairosWeb.Dates.month_names(),
+            weekdays: KairosWeb.Dates.weekday_names(),
+            previous: gettext("Previous month"),
+            next: gettext("Next month")
+          })
+      )
+
+    ~H"""
+    <div class="relative" data-date-picker data-labels={@labels}>
+      <input
+        type="hidden"
+        name={@name}
+        value={@value}
+        form={@rest[:form]}
+        disabled={@rest[:disabled]}
+        data-date-picker-input
+      />
+      <button
+        type="button"
+        id={@id}
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls={"#{@id}-calendar"}
+        aria-invalid={@invalid && "true"}
+        phx-mounted={JS.ignore_attributes(["aria-expanded"])}
+        data-date-picker-trigger
+        class={[
+          @class ||
+            "flex h-11 w-full items-center gap-2 rounded-lg border border-field-line bg-canvas px-3 text-left text-sm shadow-xs",
+          "cursor-pointer outline-brand transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50",
+          @invalid && "border-danger"
+        ]}
+        {Map.drop(@rest, [:form])}
+      >
+        <Lucideicons.calendar class="size-4 shrink-0 text-muted" aria-hidden="true" />
+        <span
+          data-date-picker-value
+          data-placeholder={@value == "" && @placeholder}
+          class="min-w-0 flex-1 truncate data-placeholder:text-muted"
+        >
+          {@label || @placeholder}
+        </span>
+      </button>
+      <%!-- Drawn by assets/js/date_picker.js when it opens --%>
+      <div
+        id={"#{@id}-calendar"}
+        role="dialog"
+        aria-label={gettext("Choose a date")}
+        hidden
+        phx-update="ignore"
+        phx-mounted={JS.ignore_attributes(["hidden"])}
+        data-date-picker-content
+        class="absolute top-full left-0 z-50 mt-1 rounded-lg border border-line bg-surface p-3 text-ink shadow-md"
+      >
+      </div>
+    </div>
+    """
+  end
+
+  defp parse_date(%Date{} = date), do: date
+
+  defp parse_date(value) when is_binary(value) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> date
+      {:error, _reason} -> nil
+    end
+  end
+
+  defp parse_date(_value), do: nil
+
+  @doc """
+  Renders the status of a project with its icon, colour and label, as listed in
+  the Interface section of context/project-overview.md.
+
+  ## Examples
+
+      <.project_status status={:in_progress} />
+  """
+  attr :status, :atom, required: true, values: [:planning, :in_progress, :on_hold, :completed]
+  attr :class, :any, default: nil
+
+  def project_status(assigns) do
+    ~H"""
+    <span class={[
+      "inline-flex items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap",
+      @status == :planning && "text-workspace-violet",
+      @status == :in_progress && "text-workspace-blue",
+      @status == :on_hold && "text-workspace-amber",
+      @status == :completed && "text-workspace-green",
+      @class
+    ]}>
+      <Lucideicons.lightbulb :if={@status == :planning} class="size-4" aria-hidden="true" />
+      <Lucideicons.refresh_cw :if={@status == :in_progress} class="size-4" aria-hidden="true" />
+      <Lucideicons.circle_pause :if={@status == :on_hold} class="size-4" aria-hidden="true" />
+      <Lucideicons.circle_check :if={@status == :completed} class="size-4" aria-hidden="true" />
+      {project_status_label(@status)}
+    </span>
+    """
+  end
+
+  @doc """
+  The name of a project status.
+  """
+  def project_status_label(:planning), do: gettext("Planning")
+  def project_status_label(:in_progress), do: gettext("In progress")
+  def project_status_label(:on_hold), do: gettext("On hold")
+  def project_status_label(:completed), do: gettext("Completed")
 
   defp reveal_button(assigns) do
     ~H"""
