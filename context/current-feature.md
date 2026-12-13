@@ -69,3 +69,16 @@ Clicking a workspace opens its projects at `/workspaces/:uuid`, following `conte
 - The flash hook moved from a `<script>` in HEEx to `assets/js/flash.js`, as `AGENTS.md` requires.
 - `priv/repo/seeds.exs` creates projects in the seeded workspaces, one of which notifies `admin`.
 - Left for later: the Edit button and project page (`/projects/:uuid`), members and invitations, tasks, the project switcher, and the `/notifications` page.
+
+### Project page, tasks and invitations (2026-12-14)
+
+Clicking a project opens `/projects/:uuid`, following `context/features/project-tasks-1.png` to `-3.png`: a breadcrumb, the project's status and members, and two tabs. The dashboard shows tasks completed, the deadline, tasks per status, overdue and soon due tasks, and tasks completed per person over 7, 30 or 90 days. The board at `/projects/:uuid/tasks` has a column per status, priority and assignee filters, and a "New task" form. Sudo accounts and the project manager invite members by username and edit the project. Adds the `tasks` and `task_watchers` tables and the `Kairos.Tasks` context.
+
+- Fixes: the French date picker capitalises its month and day names, and `Kairos.Projects.create_project/3` uses `Repo.transact/2` instead of `Ecto.Multi`, which Dialyzer warned about.
+- Only sudo accounts and the project manager can invite and edit, a narrower rule than before. `context/project-overview.md` is updated, and invitations use `/projects/:uuid/invite` instead of a members page.
+- Invited people get a `project_invited` notification, and assignees a `task_assigned` one unless they assigned themselves. The author and the assignee watch the task. Invitation emails wait for Oban.
+- Cards move by dragging (`assets/js/task_board.js`) or through the menu of their handle, for the keyboard and phones. Open project pages reload through the `project:<uuid>` topic.
+- New components: `<.status>` (projects and tasks, replacing `<.project_status>`), `<.status_icon>`, `<.priority>`, `<.priority_icon>` and `<.avatar>` in `CoreComponents`, and `<.project_form>` and `<.task_progress>` in `KairosWeb.ProjectComponents`. Textareas match the other fields.
+- Workspace pages show each project's real task progress.
+- `priv/repo/seeds.exs` adds members and tasks, mostly to "Warehouse move".
+- Left for later: the task page (view, edit, assign, delete, comments, watching) and the notifications of task updates, the members page and removing members, changing the project manager, deleting a project, the project switcher, invitation emails, and the `/notifications` page.

@@ -21,6 +21,8 @@ defmodule Kairos.Projects.Project do
     field :type, Ecto.Enum, values: @types, default: :non_continuous
     field :starting_date, :date
     field :deadline, :date
+    field :task_count, :integer, virtual: true, default: 0
+    field :completed_task_count, :integer, virtual: true, default: 0
 
     belongs_to :workspace, Workspace
     belongs_to :owner, Account

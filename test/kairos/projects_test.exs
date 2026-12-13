@@ -190,4 +190,121 @@ defmodule Kairos.ProjectsTest do
       assert_raise Ecto.ConstraintError, fn -> Repo.delete!(owner) end
     end
   end
+
+  describe "get_project!/2" do
+    test "gets a project its members and sudo accounts can see" do
+      manager = account_fixture(type: :admin, first_name: "Priya")
+      project = project_fixture(workspace_fixture(manager), manager)
+
+      assert %{id: id, workspace: %{}, owner: %{id: owner_id}, members: [member]} =
+               Projects.get_project!(manager, project.uuid)
+
+      assert {id, owner_id, member.account.first_name} == {project.id, manager.id, "Priya"}
+      assert Projects.get_project!(account_fixture(type: :sudo), project.uuid)
+    end
+
+    test "raises the same error for a hidden, missing or malformed project" do
+      manager = account_fixture(type: :admin)
+      project = project_fixture(workspace_fixture(manager), manager)
+      outsider = account_fixture(type: :admin)
+
+      for uuid <- [project.uuid, Ecto.UUID.generate(), "not-a-uuid"] do
+        assert_raise Ecto.NoResultsError, fn -> Projects.get_project!(outsider, uuid) end
+      end
+    end
+  end
+
+  describe "update_project/3" do
+    setup do
+      manager = account_fixture(type: :admin)
+      %{manager: manager, project: project_fixture(workspace_fixture(manager), manager)}
+    end
+
+    test "lets the project manager and sudo accounts update the project", context do
+      for account <- [context.manager, account_fixture(type: :sudo)] do
+        attrs = %{"name" => "Fleet renewal", "status" => "on_hold"}
+        assert {:ok, project} = Projects.update_project(account, context.project, attrs)
+        assert %{name: "Fleet renewal", status: :on_hold} = project
+      end
+    end
+
+    test "refuses other members, even admins", context do
+      admin = account_fixture(type: :admin)
+      add_member(context.project, admin)
+
+      assert {:error, :unauthorized} =
+               Projects.update_project(admin, context.project, %{"name" => "Fleet renewal"})
+    end
+
+    test "keeps the rules of new projects", context do
+      attrs = %{"deadline" => "2026-01-01"}
+
+      assert {:error, changeset} =
+               Projects.update_project(context.manager, context.project, attrs)
+
+      assert %{deadline: ["must be on or after the starting date"]} = errors_on(changeset)
+    end
+  end
+
+  describe "invite_member/3" do
+    setup do
+      manager = account_fixture(type: :admin)
+      %{manager: manager, project: project_fixture(workspace_fixture(manager), manager)}
+    end
+
+    test "adds an active account at once, and notifies them", context do
+      invitee = account_fixture(username: "MeiTanaka")
+      Kairos.Notifications.subscribe(invitee)
+      Projects.subscribe(context.project)
+
+      assert {:ok, %{id: id}} =
+               Projects.invite_member(context.manager, context.project, %{
+                 "username" => " meitanaka "
+               })
+
+      assert id == invitee.id
+      assert Projects.can_view_project?(invitee, context.project)
+      assert [%{type: :project_invited, account_id: ^id}] = Repo.all(Notification)
+      assert_receive {Kairos.Notifications, :created}
+      assert_receive {Projects, :changed}
+    end
+
+    test "does not notify a sudo account that adds itself", context do
+      sudo = account_fixture(type: :sudo)
+
+      assert {:ok, _sudo} =
+               Projects.invite_member(sudo, context.project, %{"username" => sudo.username})
+
+      refute Repo.exists?(Notification)
+    end
+
+    test "refuses unknown, inactive and existing members", context do
+      suspended = account_fixture(status: :suspended)
+
+      for {username, message} <- [
+            {"", "can't be blank"},
+            {"nobody", "does not match an active account"},
+            {suspended.username, "does not match an active account"},
+            {context.manager.username, "already belongs to the project"}
+          ] do
+        assert {:error, changeset} =
+                 Projects.invite_member(context.manager, context.project, %{
+                   "username" => username
+                 })
+
+        assert %{username: [^message]} = errors_on(changeset)
+      end
+    end
+
+    test "refuses accounts other than the project manager and sudo accounts", context do
+      admin = account_fixture(type: :admin)
+      add_member(context.project, admin)
+      invitee = account_fixture()
+
+      assert {:error, :unauthorized} =
+               Projects.invite_member(admin, context.project, %{"username" => invitee.username})
+
+      refute Projects.can_view_project?(invitee, context.project)
+    end
+  end
 end

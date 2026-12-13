@@ -21,7 +21,9 @@ defmodule Kairos.Notifications do
   Tells the account's open pages that it has a new notification. Call it once the
   transaction that saved the notification has committed.
   """
-  def broadcast_created(%Account{uuid: uuid}) do
+  def broadcast_created(%Account{uuid: uuid}), do: broadcast_created(uuid)
+
+  def broadcast_created(uuid) when is_binary(uuid) do
     Phoenix.PubSub.broadcast(Kairos.PubSub, topic(uuid), {__MODULE__, :created})
   end
 
@@ -41,6 +43,33 @@ defmodule Kairos.Notifications do
   end
 
   @doc """
+  Builds the notification sent to someone added to a project. Insert it in the
+  same transaction as the membership.
+  """
+  def project_invited(project, %Account{} = actor, %Account{} = recipient) do
+    %Notification{
+      type: :project_invited,
+      account_id: recipient.id,
+      actor_id: actor.id,
+      project_id: project.id
+    }
+  end
+
+  @doc """
+  Builds the notification sent to the assignee of a task. Insert it in the same
+  transaction as the task.
+  """
+  def task_assigned(task, %Account{} = actor, recipient_id) do
+    %Notification{
+      type: :task_assigned,
+      account_id: recipient_id,
+      actor_id: actor.id,
+      project_id: task.project_id,
+      task_id: task.id
+    }
+  end
+
+  @doc """
   Lists the account's latest notifications, newest first, with what they concern.
   """
   def list_notifications(%Account{id: id}) do
@@ -48,7 +77,7 @@ defmodule Kairos.Notifications do
     |> where(account_id: ^id)
     |> order_by(desc: :inserted_at, desc: :id)
     |> limit(@list_limit)
-    |> preload([:actor, project: :workspace])
+    |> preload([:actor, :task, project: :workspace])
     |> Repo.all()
   end
 

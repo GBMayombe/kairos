@@ -60,7 +60,7 @@ Features marked _(added)_ were not in the original brief.
 
 - Sudo and admin accounts can create, view, update and delete projects. Admins create them in the workspaces they own.
 - Only people invited to a project can see it. Sudo accounts can see every project.
-- Sudo and admin accounts can invite any active account to a project by username. The person is added immediately.
+- Sudo accounts and the project manager can invite any active account to a project by username. The person is added immediately.
 - Each project has one owner, the **project manager**. This is the creator by default and can be changed to another sudo or admin member of the project.
 
 ### Tasks
@@ -118,7 +118,7 @@ Sudo accounts have access everywhere. For admin and user accounts, access depend
 | Update, delete or transfer a workspace                   |            ✅             |      Workspace owner      |            ❌             |
 | Create a project in a workspace                          |            ✅             |      Workspace owner      |            ❌             |
 | View a project, its tasks and its summary                |            ✅             |      Project member       |      Project member       |
-| Update or delete a project, invite or remove its members |            ✅             |      Project member       |            ❌             |
+| Update or delete a project, invite or remove its members |            ✅             |      Project manager      |            ❌             |
 | Create, update, assign or comment on tasks               |            ✅             |      Project member       |      Project member       |
 | Watch a task                                             |      Project member       |      Project member       |      Project member       |
 | Delete a task                                            | Author or project manager | Author or project manager | Author or project manager |
@@ -597,7 +597,7 @@ sequenceDiagram
 
 Pages are LiveViews. Creating, updating and deleting happen through events on those pages, so most actions need no route of their own. The access column says who can open the page. Each action on it also follows the [permissions](#permissions) table.
 
-- **Project admins**: admin accounts that belong to the project, and every sudo account.
+- **Project manager**: the project's owner, and every sudo account.
 - **Project members**: accounts of any type that belong to the project, and every sudo account.
 
 ### Login and registration
@@ -647,12 +647,14 @@ The layout shows the number of unread notifications on every page.
 
 ### Projects
 
-| Path                        | LiveView              | Actions on the page                                                  | Access          |
-| --------------------------- | --------------------- | -------------------------------------------------------------------- | --------------- |
-| `/projects/:uuid`           | `ProjectLive.Show`    | Tasks filtered by status, priority or assignee, and progress summary | Project members |
-| `/projects/:uuid/edit`      | `ProjectLive.Show`    | Update, change project manager, delete                               | Project admins  |
-| `/projects/:uuid/members`   | `ProjectLive.Members` | List, and for project admins invite by username and remove           | Project members |
-| `/projects/:uuid/tasks/new` | `ProjectLive.Show`    | Create a task                                                        | Project members |
+| Path                        | LiveView              | Actions on the page                                                   | Access          |
+| --------------------------- | --------------------- | --------------------------------------------------------------------- | --------------- |
+| `/projects/:uuid`           | `ProjectLive.Show`    | Dashboard: progress, overdue and soon due tasks, completed per person | Project members |
+| `/projects/:uuid/tasks`     | `ProjectLive.Show`    | Task board, filtered by priority or assignee, moving tasks by status  | Project members |
+| `/projects/:uuid/tasks/new` | `ProjectLive.Show`    | Create a task                                                         | Project members |
+| `/projects/:uuid/invite`    | `ProjectLive.Show`    | Invite by username                                                    | Project manager |
+| `/projects/:uuid/edit`      | `ProjectLive.Show`    | Update, change project manager, delete                                | Project manager |
+| `/projects/:uuid/members`   | `ProjectLive.Members` | List, and for the project manager remove                              | Project members |
 
 ### Tasks
 

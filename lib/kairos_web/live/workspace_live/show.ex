@@ -5,6 +5,8 @@ defmodule KairosWeb.WorkspaceLive.Show do
   """
   use KairosWeb, :live_view
 
+  import KairosWeb.ProjectComponents
+
   alias Kairos.Accounts.Account
   alias Kairos.{Projects, Workspaces}
   alias Kairos.Projects.Project
@@ -54,12 +56,12 @@ defmodule KairosWeb.WorkspaceLive.Show do
 
   # A form that is already open keeps what was typed in it.
   defp apply_action(socket, :new_project) do
-    assign(socket, form: socket.assigns.form || to_form(Projects.change_project()))
+    assign(socket, form: socket.assigns.form || to_form(Projects.change_new_project()))
   end
 
   @impl true
   def handle_event("validate", %{"project" => params}, socket) do
-    changeset = Projects.change_project(params)
+    changeset = Projects.change_new_project(params)
     {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
   end
 
@@ -149,6 +151,8 @@ defmodule KairosWeb.WorkspaceLive.Show do
         :if={@form}
         form={@form}
         cancel_path={list_path(@workspace, @status)}
+        submit_label={gettext("Create")}
+        class="mt-5"
       />
 
       <nav
@@ -169,7 +173,7 @@ defmodule KairosWeb.WorkspaceLive.Show do
             )
           ]}
         >
-          {if status, do: project_status_label(status), else: gettext("All")}
+          {if status, do: status_label(status), else: gettext("All")}
         </.link>
       </nav>
 
@@ -191,74 +195,16 @@ defmodule KairosWeb.WorkspaceLive.Show do
     """
   end
 
-  attr :form, Phoenix.HTML.Form, required: true
-  attr :cancel_path, :string, required: true
-
-  defp project_form(assigns) do
-    ~H"""
-    <.form
-      for={@form}
-      id="project-form"
-      phx-change="validate"
-      phx-submit="save"
-      class="mt-5 grid gap-4 rounded-xl border border-line bg-surface p-5 md:grid-cols-2"
-    >
-      <div class="md:col-span-2">
-        <.input
-          field={@form[:name]}
-          label={gettext("Name")}
-          maxlength={Project.name_max_length()}
-          autocomplete="off"
-          required
-          phx-mounted={JS.focus()}
-        />
-      </div>
-
-      <.input
-        field={@form[:status]}
-        type="select"
-        label={gettext("Status")}
-        options={Enum.map(Project.statuses(), &{project_status_label(&1), &1})}
-      />
-      <.input
-        field={@form[:type]}
-        type="select"
-        label={gettext("Type")}
-        options={[
-          {gettext("With a deadline"), :non_continuous},
-          {gettext("Continuous"), :continuous}
-        ]}
-      />
-
-      <.input field={@form[:starting_date]} type="date" label={gettext("Starting date")} />
-      <.input
-        :if={to_string(@form[:type].value) != "continuous"}
-        field={@form[:deadline]}
-        type="date"
-        label={gettext("Deadline")}
-      />
-
-      <div class="flex justify-end gap-2 md:col-span-2">
-        <.button id="project-cancel" patch={@cancel_path} class="h-11 px-3.5">
-          {gettext("Cancel")}
-        </.button>
-        <.button id="project-submit" type="submit" variant="primary" class="h-11 px-4">
-          {gettext("Create")}
-        </.button>
-      </div>
-    </.form>
-    """
-  end
-
   attr :id, :string, required: true
   attr :project, Project, required: true
   attr :account, Account, required: true, doc: "the account looking at the page"
 
   defp project_row(assigns) do
     ~H"""
-    <article
+    <.link
       id={@id}
-      class="grid gap-3 rounded-xl border border-line bg-surface p-4 md:grid-cols-[minmax(0,1fr)_8.5rem_8.5rem_minmax(0,12rem)] md:items-center md:gap-6"
+      navigate={~p"/projects/#{@project.uuid}"}
+      class="grid gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-field-line md:grid-cols-[minmax(0,1fr)_8.5rem_8.5rem_minmax(0,12rem)] md:items-center md:gap-6"
     >
       <div class="min-w-0">
         <h2 class="font-semibold break-words">{@project.name}</h2>
@@ -266,7 +212,7 @@ defmodule KairosWeb.WorkspaceLive.Show do
       </div>
 
       <div class="flex flex-wrap gap-x-5 gap-y-2 md:contents">
-        <.project_status status={@project.status} />
+        <.status status={@project.status} />
         <span class="inline-flex items-center gap-1.5 text-[0.8125rem] whitespace-nowrap text-muted">
           <%= if @project.deadline do %>
             <Lucideicons.calendar class="size-4" aria-hidden="true" />
@@ -279,28 +225,12 @@ defmodule KairosWeb.WorkspaceLive.Show do
         </span>
       </div>
 
-      <%!-- Always 0 until tasks exist --%>
-      <div class="min-w-0">
-        <p class="text-[0.8125rem] text-muted">
-          {ngettext(
-            "%{completed} of %{count} task completed",
-            "%{completed} of %{count} tasks completed",
-            0,
-            completed: 0
-          )}
-        </p>
-        <div
-          class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"
-          role="progressbar"
-          aria-label={gettext("Tasks completed")}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <div class="h-full w-0 rounded-full bg-bar-done" />
-        </div>
-      </div>
-    </article>
+      <.task_progress
+        completed={@project.completed_task_count}
+        total={@project.task_count}
+        class="min-w-0"
+      />
+    </.link>
     """
   end
 

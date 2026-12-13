@@ -12,6 +12,9 @@ const parts = root => ({
 // Month and day names, in the page's language, from KairosWeb.Dates.
 const labels = root => JSON.parse(root.dataset.labels)
 
+// French writes month and day names in lower case; the calendar starts them with a capital.
+const capitalize = text => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+
 const pad = n => String(n).padStart(2, "0")
 const toIso = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
@@ -72,7 +75,7 @@ function draw(root, focused) {
     weeks += `<tr>${cells}</tr>`
   } while (day.getMonth() === first.getMonth())
 
-  const title = escape(`${months[first.getMonth()]} ${first.getFullYear()}`)
+  const title = escape(`${capitalize(months[first.getMonth()])} ${first.getFullYear()}`)
 
   content.innerHTML = `
     <div class="mb-2 flex items-center justify-between gap-2">
@@ -81,7 +84,7 @@ function draw(root, focused) {
       <button type="button" class="${navClass}" data-date-picker-nav="1" aria-label="${escape(next)}">${chevron("m9 18 6-6-6-6")}</button>
     </div>
     <table role="grid" aria-label="${title}" class="border-collapse">
-      <thead><tr>${weekdays.map(name => `<th scope="col" class="size-9 text-xs font-normal text-muted">${escape(name)}</th>`).join("")}</tr></thead>
+      <thead><tr>${weekdays.map(name => `<th scope="col" class="size-9 text-xs font-normal text-muted">${escape(capitalize(name))}</th>`).join("")}</tr></thead>
       <tbody>${weeks}</tbody>
     </table>`
 
