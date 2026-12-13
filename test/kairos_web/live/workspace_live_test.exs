@@ -49,6 +49,11 @@ defmodule KairosWeb.WorkspaceLiveTest do
       assert has_element?(view, "#nav-accounts")
       assert has_element?(view, "#nav-workspaces[aria-current=page]")
     end
+
+    test "has a notification bell in the header", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/workspaces")
+      assert has_element?(view, "header #notifications-button[aria-label=Notifications]")
+    end
   end
 
   describe "as an admin account" do

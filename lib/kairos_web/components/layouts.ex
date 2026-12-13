@@ -51,6 +51,7 @@ defmodule KairosWeb.Layouts do
         <.locale_select />
         <.theme_toggle />
         <%= if @current_scope do %>
+          <span class="mx-1 h-6 w-px bg-line sm:mx-2" aria-hidden="true"></span>
           <span id="current-username" class="hidden max-w-40 truncate text-sm font-medium sm:block">
             {@current_scope.account.username}
           </span>
@@ -177,6 +178,16 @@ defmodule KairosWeb.Layouts do
         <header class="flex h-16.5 items-center justify-end gap-1 border-b border-line bg-surface px-4 md:gap-2 md:px-7">
           <.locale_select compact />
           <.theme_toggle />
+          <span class="mx-1 h-6 w-px bg-line md:mx-3" aria-hidden="true"></span>
+          <%!-- Does nothing until accounts receive notifications --%>
+          <button
+            id="notifications-button"
+            type="button"
+            aria-label={gettext("Notifications")}
+            class="grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-ink"
+          >
+            <Lucideicons.bell class="size-[1.125rem]" aria-hidden="true" />
+          </button>
           <.account_menu account={@current_scope.account} />
         </header>
 
@@ -307,6 +318,7 @@ defmodule KairosWeb.Layouts do
       <.flash
         id="client-error"
         kind={:error}
+        auto_close={false}
         title={gettext("We can't find the internet")}
         phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
@@ -319,6 +331,7 @@ defmodule KairosWeb.Layouts do
       <.flash
         id="server-error"
         kind={:error}
+        auto_close={false}
         title={gettext("Something went wrong!")}
         phx-disconnected={show(".phx-server-error #server-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
@@ -351,33 +364,31 @@ defmodule KairosWeb.Layouts do
     """
   end
 
-  # Submitted by assets/js/app.js as soon as a language is chosen.
+  # Submitted by assets/js/select.js as soon as a language is chosen.
   attr :compact, :boolean, default: false, doc: "only shows the icon on phones"
 
   defp locale_select(assigns) do
     ~H"""
-    <.form for={%{}} id="locale-form" action={~p"/locale"} method="put" class="relative">
-      <Lucideicons.globe
-        class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted"
-        aria-hidden="true"
-      />
-      <select
+    <.form for={%{}} id="locale-form" action={~p"/locale"} method="put">
+      <.select
         id="locale-select"
         name="locale"
+        options={KairosWeb.Locale.options()}
+        value={KairosWeb.Locale.current()}
+        align="end"
+        compact={@compact}
         aria-label={gettext("Language")}
-        autocomplete="off"
         data-submit-on-change
         class={[
-          "h-10 cursor-pointer rounded-lg border border-line bg-surface pr-1 pl-7.5 text-sm font-medium",
+          "flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium hover:bg-line",
           @compact &&
-            "max-md:w-9 max-md:appearance-none max-md:border-transparent max-md:pr-0 max-md:text-transparent [&>option]:text-ink"
+            "max-md:w-10 max-md:justify-center max-md:border-transparent max-md:bg-transparent"
         ]}
       >
-        {Phoenix.HTML.Form.options_for_select(
-          KairosWeb.Locale.options(),
-          KairosWeb.Locale.current()
-        )}
-      </select>
+        <:icon>
+          <Lucideicons.globe class="size-4 shrink-0 text-muted" aria-hidden="true" />
+        </:icon>
+      </.select>
     </.form>
     """
   end

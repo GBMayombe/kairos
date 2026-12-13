@@ -11,11 +11,11 @@ defmodule KairosWeb.AccountAuth do
   alias Kairos.Accounts.Scope
 
   @doc """
-  Logs the account in and redirects to the page it wanted, or the home page.
+  Logs the account in and redirects to the page it wanted, or its workspaces.
   """
   def log_in_account(conn, account) do
     token = Accounts.create_session_token(account)
-    return_to = get_session(conn, :return_to) || ~p"/"
+    return_to = get_session(conn, :return_to) || signed_in_path()
 
     conn
     |> renew_session()
@@ -83,11 +83,16 @@ defmodule KairosWeb.AccountAuth do
   """
   def redirect_if_authenticated(conn, _opts) do
     if conn.assigns.current_scope do
-      conn |> redirect(to: ~p"/") |> halt()
+      conn |> redirect(to: signed_in_path()) |> halt()
     else
       conn
     end
   end
+
+  @doc """
+  The page where logged-in accounts start.
+  """
+  def signed_in_path, do: ~p"/workspaces"
 
   defp scope_for_token(nil), do: nil
 

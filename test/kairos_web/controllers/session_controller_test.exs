@@ -10,11 +10,11 @@ defmodule KairosWeb.SessionControllerTest do
   end
 
   describe "POST /login" do
-    test "starts a session", %{conn: conn} do
+    test "starts a session and opens the workspaces", %{conn: conn} do
       account = account_fixture()
       conn = submit(conn, account.username, valid_password())
 
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/workspaces"
       token = get_session(conn, :account_token)
       assert Accounts.get_account_by_session_token(token).id == account.id
     end
